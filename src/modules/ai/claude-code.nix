@@ -108,7 +108,7 @@
           };
 
           language = "english";
-          emojiCompletionEnabled = true;
+          emojiCompletionEnabled = false;
           syntaxHighlightingDisabled = false;
           showThinkingSummaries = true;
 
@@ -129,8 +129,9 @@
             }) models
           );
 
+          idleCompaction = true;
           autoCompactEnabled = true;
-          autoCompactWindow = 400000;
+          autoCompactWindow = 500000;
           autoContinueAtUsageLimit = true;
 
           autoMemoryEnabled = true;
