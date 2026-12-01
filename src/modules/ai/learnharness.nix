@@ -43,8 +43,10 @@
         name = "learnharness-sandboxed";
         exe = lib.getExe harasPackages.learnharness;
         home = config.home.homeDirectory;
-        dataDirs = [ dataDir ];
-        readOnlyDirs = [ workspaceDir ];
+        dataDirs = [
+          dataDir
+          workspaceDir
+        ];
         env.ELECTRON_OZONE_PLATFORM_HINT = "wayland";
       };
 
