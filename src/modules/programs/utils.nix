@@ -60,6 +60,7 @@
         pkgs.iw
         pkgs.lsof
         pkgs.usbutils
+        pkgs.kalker
         (pkgs.rustPlatform.buildRustPackage (
           let
             version = "1.3.0";
