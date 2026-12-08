@@ -2,23 +2,27 @@
   description = "My NixOS configurations.";
 
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
 
-    haraspkgs.url = "github:haras-unicorn/haraspkgs/v1.6.0";
+    haraspkgs.url = "github:haras-unicorn/haraspkgs/v1.7.0";
     haraspkgs.inputs.nixpkgs.follows = "nixpkgs-unstable";
 
-    nixos-facter-detection-modules.url = "github:haras-unicorn/nixos-facter-detection-modules/refs/tags/v1.1.3";
+    nixos-facter-detection-modules.url = "github:haras-unicorn/nixos-facter-detection-modules/refs/tags/v1.1.4";
     nixos-facter-detection-modules.inputs.nixpkgs.follows = "nixpkgs";
+
+    stolon.url = "github:haras-unicorn/stolon/refs/tags/v1.1.2";
+    stolon.inputs.nixpkgs.follows = "nixpkgs";
+    stolon.inputs.home-manager.follows = "home-manager";
 
     nixos-wsl.url = "github:nix-community/NixOS-WSL/main";
     nixos-wsl.inputs.nixpkgs.follows = "nixpkgs";
 
-    home-manager.url = "github:nix-community/home-manager/release-26.05";
+    home-manager.url = "github:nix-community/home-manager/release-26.11";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
 
     # NOTE: https://github.com/nix-community/stylix/blob/e084d011e7ee9302aceaaf6c1fc28a9ace09e16a/doc/src/installation.md#nixos
-    stylix.url = "github:danth/stylix/release-26.05";
+    stylix.url = "github:danth/stylix/release-26.11";
 
     nix-index-database.url = "github:nix-community/nix-index-database";
     nix-index-database.inputs.nixpkgs.follows = "nixpkgs";
@@ -63,10 +67,6 @@
 
     mcp-plan.url = "github:haras-unicorn/mcp-plan/refs/tags/v0.1.10";
     mcp-plan.inputs.nixpkgs.follows = "nixpkgs";
-
-    stolon.url = "github:haras-unicorn/stolon/refs/tags/v1.1.1";
-    stolon.inputs.nixpkgs.follows = "nixpkgs";
-    stolon.inputs.home-manager.follows = "home-manager";
   };
 
   outputs =

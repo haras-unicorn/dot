@@ -49,6 +49,7 @@
       dot.programs.shell.package = config.programs.nushell.package;
 
       programs.nushell.enable = true;
+      programs.nushell.loadSessionVariables = true;
 
       programs.nushell.envFile.text = ''
         ${builtins.readFile ./env.nu}

@@ -27,7 +27,7 @@
           ''
             mkdir $out
             if file --mime-type "$src" | grep -q 'video/'; then
-              ffmpeg -i "$src" -vf "select=eq(n\,0)" -vsync vfr -q:v 2 "$out/image.png"
+              ffmpeg -i "$src" -vf "select=eq(n\,0)" -fps_mode vfr -q:v 2 "$out/image.png"
             else
               magick "$src" "$out/image.png"
             fi

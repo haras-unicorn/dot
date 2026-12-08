@@ -18,7 +18,7 @@
           types = selfLib.mime.torrent;
         }
         {
-          package = pkgs.libreoffice-fresh;
+          package = pkgs.libreoffice-stable;
           types = selfLib.mime.office;
         }
         {

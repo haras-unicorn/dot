@@ -48,7 +48,7 @@ the task, and look there before inventing anything.
 
 ## Example to copy from
 
-[The haraspkgs dev shell](https://github.com/haras-unicorn/haraspkgs/blob/main/src/self/default.nix)
+[The haraspkgs dev shell](https://github.com/haras-unicorn/haraspkgs/blob/main/src/self.nix)
 is the reference shape, and close to what most of my shells use: packages, git,
 EditorConfig, languages, checks, formatters, license, CLI commands and
 workflows, all as options. Copy the shape, then drop what the new project does

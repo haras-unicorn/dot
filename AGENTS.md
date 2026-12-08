@@ -124,7 +124,10 @@ everything):
   generated-workflow, and `nix-unit` checks; CI runs this on pull requests.
   Markdown link checks are skipped inside the Nix build sandbox.
 - `dev rebuild report|switch|boot` — `nixos-rebuild` for the current host
-  (hostname read from `/etc/hostname`)
+  (hostname read from `/etc/hostname`), with `NIX_CONFIG` kept through `sudo`
+- `dev why <regex> [machine]` — list the derivations of a machine (default: the
+  current host) whose names match the regex, then print why the machine depends
+  on each one; nothing is built
 - `dev detect` — run `nixos-facter` and save the hardware report to
   `assets/hardware/<hostname>.json`
 - `dev image [machine]` — build `installer-image`, or the offline

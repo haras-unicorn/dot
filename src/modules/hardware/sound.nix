@@ -34,7 +34,6 @@
         services.pipewire.wireplumber.enable = true;
         services.pipewire.alsa.enable = true;
         services.pipewire.alsa.support32Bit = true;
-        services.pipewire.jack.enable = true;
         services.pipewire.pulse.enable = true;
 
         users.users.${user}.extraGroups = [
