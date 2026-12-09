@@ -163,6 +163,10 @@
               offset_y = margin;
             };
 
+            audio = {
+              enable_notification_sounds = false;
+            };
+
             dock = {
               enabled = true;
               position = "bottom";
