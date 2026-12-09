@@ -175,8 +175,7 @@
         "man7.org"
         "stackoverflow.com"
         "stackexchange.com"
-        "wearedevelopers.com"
-        "workingnomads.com"
+        "adventofcode.com"
       ];
 
       # NOTE: nothing is writable (the page cache lives in memory), the network
