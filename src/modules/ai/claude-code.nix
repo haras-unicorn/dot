@@ -18,6 +18,10 @@
       defaultModel = "claude-sonnet-5-5";
       fastModel = "claude-haiku-5-5";
 
+      # NOTE: home-manager registers the MCP servers as a Claude Code plugin,
+      # and the plugin name is part of every tool name
+      mcpToolPrefix = "mcp__plugin_hm_";
+
       models = [
         "claude-opus-5-5"
         defaultModel
@@ -167,14 +171,12 @@
               "TaskUpdate"
               "WaitForMcpServers"
             ]
-            ++ builtins.map (mcp: "mcp__plugin_claude-code-home-manager_${mcp}__*") (
-              builtins.attrNames config.programs.mcp.servers
-            );
+            ++ builtins.map (mcp: "${mcpToolPrefix}${mcp}__*") (builtins.attrNames config.programs.mcp.servers);
 
             deny = [
               # NOTE: only `web_fetch` is wanted from the web MCP, searching
               # stays with the built-in tool
-              "mcp__plugin_claude-code-home-manager_web__web_search"
+              "${mcpToolPrefix}web__web_search"
               # NOTE: otherwise it can't read AGENTS.md...
               "Read(**/*)"
               "Read(!AGENTS.md)"
