@@ -1,5 +1,5 @@
 {
-  self.nixosModules.pinentry-wayprompt.value =
+  self.lib.deprecated.nixosModules.pinentry-wayprompt =
     {
       config,
       lib,
@@ -32,7 +32,7 @@
       };
     };
 
-  self.homeModules.pinentry-wayprompt.value =
+  self.lib.deprecated.homeModules.pinentry-wayprompt =
     {
       osConfig,
       lib,

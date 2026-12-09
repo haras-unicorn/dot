@@ -142,7 +142,7 @@
               ycombinator stackoverflow stackexchange wearedevelopers workingnomads
               mdbook gsettings Solaar pwmconfig Coolbits oneline mimeapps keyseq
               sonus bluez pactl zstd xcompression easytier prismlauncher
-              learnharness linuxdeploy libgpg tauri localtime kalker
+              learnharness linuxdeploy libgpg tauri localtime kalker syncthingtray
             ''
           )
         );
@@ -450,7 +450,42 @@
                   ;;
               esac
               shift
-              sudo nixos-rebuild "$action" --flake "$PWD#$(cat /etc/hostname)" "$@"
+              sudo --preserve-env=NIX_CONFIG \
+                nixos-rebuild "$action" --flake "$PWD#$(cat /etc/hostname)" "$@"
+            '';
+          };
+
+          why = {
+            description = "<regex> [machine] Show why a machine depends on matching derivations.";
+            packages = [
+              pkgs.coreutils
+              pkgs.gnugrep
+            ];
+            commands = ''
+              regex="''${1:-}"
+              if [ -z "$regex" ]; then
+                echo "usage: dev why <regex> [machine]" >&2
+                exit 1
+              fi
+              machine="''${2:-$(cat /etc/hostname)}"
+              toplevel="$(nix path-info --derivation \
+                "$PWD#nixosConfigurations.$machine.config.system.build.toplevel")"
+              matches="$(nix-store --query --requisites "$toplevel" \
+                | grep -E -- "$regex" || true)"
+              if [ -z "$matches" ]; then
+                echo "nothing in $machine matches $regex" >&2
+                exit 1
+              fi
+
+              echo "== matches =="
+              printf '%s\n' "$matches"
+              echo
+              echo "== why =="
+              printf '%s\n' "$matches" | while IFS= read -r match; do
+                echo "-- $match"
+                # NOTE: why-depends fails for a match that is the toplevel itself
+                nix why-depends --derivation "$toplevel" "$match" || true
+              done
             '';
           };
 
@@ -510,7 +545,13 @@
 
           markdownlint = {
             packages = [ pkgs.markdownlint-cli ];
-            commands = "markdownlint --config ${markdownlintConfig} --ignore-path .gitignore .";
+            commands = ''
+              markdownlint \
+                --config ${markdownlintConfig} \
+                --ignore LICENSE.md \
+                --ignore-path .gitignore \
+                .
+            '';
           };
 
           markdown-link-check = {
@@ -520,7 +561,7 @@
             ];
             commands = ''
               if [ -z "''${NIX_BUILD_TOP:-}" ]; then
-                fd --glob '**/*.md' . -0 | xargs -0 -r markdown-link-check \
+                fd --glob '*.md' . -0 | xargs -0 -r markdown-link-check \
                   --config ${markdownLinkCheckConfig} \
                   --quiet
               fi
@@ -563,8 +604,11 @@
         license = {
           enable = true;
           spdx = "MIT";
-          source = ../../LICENSE.md;
           path = "LICENSE.md";
+          attrs = {
+            "<year>" = "2026";
+            "<copyright holders>" = "github@haras-unicorn.net";
+          };
         };
 
         workflows = {

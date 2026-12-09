@@ -28,7 +28,7 @@
 
         pkgs.libsForQt5.qt5ct
         pkgs.qt6.qtwayland
-        pkgs.libsForQt5.qt5.qtwayland
+        pkgs.qt5.qtwayland
 
         pkgs.wev
 

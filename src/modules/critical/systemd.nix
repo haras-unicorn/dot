@@ -1,10 +1,10 @@
 {
   self.nixosModules.systemd.value = {
-    services.journald.extraConfig = ''
-      SystemMaxUse=750M
-      SystemMaxFileSize=100M
-      MaxRetentionSec=1month
-    '';
+    services.journald.settings.Journal = {
+      SystemMaxUse = "750M";
+      SystemMaxFileSize = "100M";
+      MaxRetentionSec = "1month";
+    };
 
     stolon.keep.directories = [ "/var/lib/systemd" ];
   };

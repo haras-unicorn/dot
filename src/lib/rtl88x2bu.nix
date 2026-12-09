@@ -32,8 +32,8 @@
               src = pkgs.fetchFromGitHub {
                 owner = "RinCat";
                 repo = "RTL88x2BU-Linux-Driver";
-                rev = "b4e4c1bf0c9866b958b2138504742d0060d9343f";
-                hash = "sha256-zURAL+79SPuoWW8W5ZOz8On1g8LMVeaFNLRsQujwgV8=";
+                rev = "dbbd779cd59bcb65c2dd8e88182de810d27be1fd";
+                hash = "sha256-J8dOZbwuoR0SEYr0MY7SZhOoqSwD5pFdfuAdoF91ihs=";
               };
             }
           ))

@@ -21,6 +21,7 @@ in
   self.homeModules.syncthing.value =
     {
       lib,
+      pkgs,
       osConfig,
       ...
     }:
@@ -31,5 +32,8 @@ in
       services.syncthing.enable = true;
       services.syncthing.guiAddress = address;
       services.syncthing.tray.enable = lib.mkIf hardware.graphics true;
+      # NOTE: some tests require network which the nix sandbox
+      # doesn't allow
+      services.syncthing.tray.package = pkgs.syncthingtray.overrideAttrs { doCheck = false; };
     };
 }
