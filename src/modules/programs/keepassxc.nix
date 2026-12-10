@@ -48,6 +48,8 @@
         Browser = {
           Enabled = true;
           CustomBrowserType = 2;
+          # NOTE: home-manager already installs these files read-only
+          UpdateBinaryPath = false;
         };
       };
 
