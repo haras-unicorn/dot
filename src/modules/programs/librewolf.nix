@@ -10,15 +10,17 @@
       pkgs,
       osConfig,
       lib,
+      config,
       ...
     }:
     let
       hardware = osConfig.dot.hardware;
 
-      package = pkgs.librewolf;
+      finalPackage = config.programs.librewolf.finalPackage;
 
       searchUrl = osConfig.dot.search.url;
 
+      textareaCacheId = "textarea-cache-lite@wildsky.cc";
       textarea-cache = pkgs.stdenvNoCC.mkDerivation {
         name = "textarea-cache";
         version = "5.0.7";
@@ -30,9 +32,11 @@
 
         dontUnpack = true;
 
+        passthru.addonId = textareaCacheId;
+
         installPhase = ''
           install -Dm644 $src \
-            $out/share/mozilla/extensions/{ec8030f7-c20a-464f-9b0e-13a3a9e97384}/textarea-cache-lite@wildsky.cc.xpi
+            $out/share/mozilla/extensions/{ec8030f7-c20a-464f-9b0e-13a3a9e97384}/${textareaCacheId}.xpi
         '';
 
         meta = {
@@ -43,6 +47,20 @@
         };
       };
 
+      privateWindowExtensions = [
+        pkgs.nur.repos.rycee.firefox-addons.ublock-origin
+        pkgs.nur.repos.rycee.firefox-addons.darkreader
+        pkgs.nur.repos.rycee.firefox-addons.vimium-c
+        pkgs.nur.repos.rycee.firefox-addons.i-dont-care-about-cookies
+        pkgs.nur.repos.rycee.firefox-addons.youtube-recommended-videos
+        textarea-cache
+      ];
+
+      passwordManagerExtensions = [
+        pkgs.nur.repos.rycee.firefox-addons.bitwarden
+        pkgs.nur.repos.rycee.firefox-addons.keepassxc-browser
+      ];
+
       extensions = {
         force = true;
         settings = {
@@ -50,16 +68,7 @@
             searchUrl = "${searchUrl}/?q=$s";
           };
         };
-        packages = [
-          pkgs.nur.repos.rycee.firefox-addons.ublock-origin
-          pkgs.nur.repos.rycee.firefox-addons.darkreader
-          pkgs.nur.repos.rycee.firefox-addons.vimium-c
-          pkgs.nur.repos.rycee.firefox-addons.i-dont-care-about-cookies
-          pkgs.nur.repos.rycee.firefox-addons.bitwarden
-          pkgs.nur.repos.rycee.firefox-addons.keepassxc-browser
-          pkgs.nur.repos.rycee.firefox-addons.youtube-recommended-videos
-          textarea-cache
-        ];
+        packages = privateWindowExtensions ++ passwordManagerExtensions;
 
       };
 
@@ -89,6 +98,8 @@
         "privacy.clearOnShutdown_v2.historyFormDataAndDownloads" = false;
         "keyword.URL" = "${searchUrl}/?q=%s";
         "browser.startup.homepage" = searchUrl;
+        # NOTE: enables the extensions below without asking
+        "extensions.autoDisableScopes" = 0;
       };
 
       profiles = [
@@ -98,7 +109,7 @@
       ];
     in
     lib.mkIf hardware.browser {
-      dot.programs.browser.package = package;
+      dot.programs.browser.package = finalPackage;
 
       stylix.targets.librewolf = {
         profileNames = profiles;
@@ -107,7 +118,14 @@
 
       programs.librewolf = {
         enable = true;
-        inherit package settings;
+        package = pkgs.librewolf;
+        inherit settings;
+        policies.ExtensionSettings = builtins.listToAttrs (
+          builtins.map (extension: {
+            name = extension.addonId;
+            value.private_browsing = true;
+          }) privateWindowExtensions
+        );
         profiles = builtins.listToAttrs (
           lib.imap0 (id: name: {
             inherit name;
@@ -129,7 +147,7 @@
           inherit name;
           value = {
             name = "LibreWolf (${name})";
-            exec = "${lib.getExe package} -P ${name}";
+            exec = "${lib.getExe finalPackage} -P ${name}";
             terminal = false;
           };
         }) (builtins.tail profiles)
