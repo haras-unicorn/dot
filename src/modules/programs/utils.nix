@@ -24,6 +24,14 @@
       };
     in
     {
+      dot.desktop.windowrules = [
+        {
+          rule = "float";
+          selector = "class";
+          arg = "mpv";
+        }
+      ];
+
       xdg.configFile."tree-sitter/config.json".text = builtins.toJSON {
         "parser-directories" = [
           (pkgs.tree-sitter.withPlugins (p: builtins.attrValues p))
@@ -61,6 +69,7 @@
         pkgs.lsof
         pkgs.usbutils
         pkgs.kalker
+        pkgs.mpv
         (pkgs.rustPlatform.buildRustPackage (
           let
             version = "1.3.0";

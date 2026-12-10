@@ -17,37 +17,10 @@
           rm $out/bin/speak-ng
         '';
       };
-
-      processor = pkgs.writeShellApplication {
-        name = "speak";
-        runtimeInputs = [
-          espeak
-          pkgs.alsa-utils
-        ];
-        text = ''
-          cat \
-            | espeak-ng \
-                --stdin \
-                --stdout \
-        '';
-      };
     in
-    {
-      options.dot = {
-        espeak = {
-          processor = lib.mkOption {
-            type = lib.types.package;
-            internal = true;
-          };
-        };
-      };
+    lib.mkIf hardware.sound {
+      services.speechd.enable = true;
 
-      config = lib.mkIf hardware.sound {
-        dot.espeak.processor = processor;
-
-        services.speechd.enable = true;
-
-        environment.systemPackages = [ espeak ];
-      };
+      environment.systemPackages = [ espeak ];
     };
 }

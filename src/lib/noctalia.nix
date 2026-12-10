@@ -18,4 +18,23 @@
     outline = colors.base03;
     shadow = colors.base00;
   };
+
+  # NOTE: the names luciole takes on top of the ones above. base16 has no muted
+  # accents, so the containers share the selection background
+  self.lib.noctalia.lucioleExtras = colors: {
+    primary_container = colors.base02;
+    on_primary_container = colors.base05;
+    secondary_container = colors.base02;
+    on_secondary_container = colors.base05;
+    tertiary_container = colors.base02;
+    on_tertiary_container = colors.base05;
+    error_container = colors.base02;
+    on_error_container = colors.base08;
+    surface_container_low = colors.base01;
+    surface_container = colors.base01;
+    surface_container_high = colors.base02;
+    surface_container_highest = colors.base02;
+    outline_variant = colors.base03;
+    scrim = colors.base00;
+  };
 }

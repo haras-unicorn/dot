@@ -12,6 +12,14 @@
       package = pkgs.losslesscut;
     in
     lib.mkIf hardware.browser {
+      dot.desktop.windowrules = [
+        {
+          rule = "float";
+          selector = "class";
+          arg = "lossless-?cut|LosslessCut";
+        }
+      ];
+
       home.packages = [
         package
       ];

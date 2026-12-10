@@ -15,7 +15,7 @@
     lib.mkMerge [
       (lib.mkIf (hardware.graphics && hardware.wayland) {
         dot.commands.copy = pkgs.harasPackages.copy-wl;
-        dot.commands.paste = pkgs.harasPackages.paste-wl;
+        dot.commands.paste-text = pkgs.harasPackages.paste-wl;
 
         home.packages = [
           wl-clipboard
@@ -24,7 +24,7 @@
       })
       (lib.mkIf (hardware.graphics && !hardware.wayland) {
         dot.commands.copy = pkgs.harasPackages.copy-x;
-        dot.commands.paste = pkgs.harasPackages.paste-x;
+        dot.commands.paste-text = pkgs.harasPackages.paste-x;
 
         home.packages = [
           xclip

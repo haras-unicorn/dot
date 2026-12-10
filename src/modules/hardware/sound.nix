@@ -16,18 +16,7 @@
     {
       imports = [ inputs.musnix.nixosModules.musnix ];
 
-      options.dot = {
-        sound = {
-          pipewire = lib.mkOption {
-            type = lib.types.package;
-            internal = true;
-          };
-        };
-      };
-
       config = lib.mkIf hardware.sound {
-        dot.sound.pipewire = config.services.pipewire.package;
-
         services.pulseaudio.package = pkgs.pulseaudioFull;
 
         services.pipewire.enable = true;

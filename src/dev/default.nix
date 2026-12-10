@@ -1,3 +1,5 @@
+{ inputs, ... }:
+
 {
   self.devShells.default = {
     flake = true;
@@ -14,6 +16,19 @@
         system = pkgs.stdenv.hostPlatform.system;
 
         namespace = self.lib.overlays.namespace;
+
+        # NOTE: the haraspkgs helpers are not in pkgs.harasPackages of a
+        # downstream flake yet, so this extends pkgs with them like stolon does
+        harasPackages = (pkgs.extend inputs.haraspkgs.overlays.default).harasPackages;
+
+        resurrect = harasPackages.writeNushellApplication {
+          name = "resurrect";
+          runtimeInputs = [
+            pkgs.git
+            pkgs.gum
+          ];
+          text = builtins.readFile ./resurrect.nu;
+        };
 
         lineWidth = 80;
         indentWidth = 2;
@@ -78,7 +93,7 @@
               healthreport helvum hexeditor highligh highlightedyank highrr hlsearch
               homeserver htmlaboutaddons huggingface hwmon hyprctl hyprcursor
               hyprpicker hyprpolkitagent iconname identityfile ifname imap inputbar
-              ints iseconds isoformat jasew jitless journalctl kando kawase kdbx
+              ints iseconds isoformat jasew jitless journalctl kawase kdbx
               keepassxc keepmenu keybind keybinds keyboar keyboardlayout keymap
               killactive langservers lazydocker lazyjournal lazymc lazysql lcpxfnx libav
               libdecor libexec libinput libnotify libqtile libraspberrypi librechat
@@ -119,7 +134,7 @@
               syscalls systray taesd tamasfe taplo tasklist teamviewer terminfo
               tesseract textwidth thenuprojectcontributors timespec timesyncd
               timonwong tmpfiles tmpfs tmpin tmpout todowrite togglefloating togroup
-              tokei tomoki toolbelt toolsai toolsets toplevel topsites totp treefmt
+              tokei tomoki toolsai toolsets toplevel topsites totp treefmt
               tuigreet tulwn ubatch ublock uids uitour undrawn ungoogled unifiedjs
               unmute unsloth unstar unsubmitted upower upspeed urlbar usbutils
               usernamehw userprefs usql uuidgen uwsgi vaapi vadimcn vainfo valkey
@@ -143,7 +158,7 @@
               mdbook gsettings Solaar pwmconfig Coolbits oneline mimeapps keyseq
               sonus bluez pactl zstd xcompression easytier prismlauncher
               learnharness linuxdeploy libgpg tauri localtime kalker syncthingtray
-              adventofcode luciole cheatsheet
+              adventofcode luciole cheatsheet screencast layerrules layerrule
             ''
           )
         );
@@ -156,7 +171,6 @@
             "assets/**/*"
             "**/*.patch"
             "src/modules/services/searxng/engines.json"
-            "src/deprecated/zeroclaw/morgan-fetch.json"
           ];
           ignoreWords = cspellWords;
         };
@@ -487,6 +501,13 @@
                 # NOTE: why-depends fails for a match that is the toplevel itself
                 nix why-depends --derivation "$toplevel" "$match" || true
               done
+            '';
+          };
+
+          resurrect = {
+            description = "<regex> Restore a deleted module into src/resurrected.";
+            commands = ''
+              ${lib.getExe resurrect} "$@"
             '';
           };
 

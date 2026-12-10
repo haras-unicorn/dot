@@ -61,7 +61,7 @@
       voiceFormat = pkgs.formats.json { };
       voicesFile = voiceFormat.generate "piper-voices.json" voices;
 
-      node = pkgs.writeScriptBin "piper-tts-processor" ''
+      processor = pkgs.writeScriptBin "piper-tts-processor" ''
         #!${lib.getExe pkgs.nushell} --stdin
 
         let voices = open '${voicesFile}'
@@ -92,37 +92,19 @@
         ) (builtins.attrValues voices)
       );
     in
-    {
-      options.dot = {
-        piper = {
-          node = lib.mkOption {
-            type = lib.types.package;
-            internal = true;
-          };
-          sampleRate = lib.mkOption {
-            type = lib.types.int;
-            internal = true;
-          };
-        };
-      };
+    lib.mkIf hardware.sound {
+      services.speechd.config = ''
+        AddModule "piper" "sd_generic" "piper.conf"
+      '';
 
-      config = lib.mkIf hardware.sound {
-        services.speechd.config = ''
-          AddModule "piper" "sd_generic" "piper.conf"
-        '';
+      services.speechd.modules.piper = ''
+        GenericExecuteSynth "echo \"$DATA\" | ${lib.getExe processor} --voice \"$VOICE\""
+        ${addVoices}
+        DefaultVoice "${defaultVoice.name}"
+      '';
 
-        services.speechd.modules.piper = ''
-          GenericExecuteSynth "echo \"$DATA\" | ${lib.getExe node} --voice \"$VOICE\""
-          ${addVoices}
-          DefaultVoice "${defaultVoice.name}"
-        '';
-
-        dot.piper.node = node;
-        dot.piper.sampleRate = defaultVoice.sampleRate;
-
-        environment.systemPackages = [
-          package
-        ];
-      };
+      environment.systemPackages = [
+        package
+      ];
     };
 }

@@ -73,7 +73,7 @@
             '';
           };
 
-          paste = lib.mkOption {
+          paste-text = lib.mkOption {
             type = lib.types.nullOr lib.types.package;
             default = null;
             description = ''
@@ -86,7 +86,7 @@
             '';
           };
 
-          type = lib.mkOption {
+          type-text = lib.mkOption {
             type = lib.types.nullOr lib.types.package;
             default = null;
             description = ''
@@ -217,6 +217,37 @@
             '';
           };
 
+          clipboard-history = lib.mkOption {
+            type = lib.types.nullOr lib.types.package;
+            default = null;
+            description = ''
+              Clipboard history command.
+
+              The package's main program should display a graphical menu
+              of past clipboard entries and copy the user selected one.
+            '';
+          };
+
+          window-switcher = lib.mkOption {
+            type = lib.types.nullOr lib.types.package;
+            default = null;
+            description = ''
+              Window switcher command.
+
+              The package's main program should show the open windows, move to
+              the next one, and focus the chosen one once the super key is
+              released.
+            '';
+          };
+
+          window-switcher-reverse = lib.mkOption {
+            type = lib.types.nullOr lib.types.package;
+            default = null;
+            description = ''
+              Window switcher command that moves to the previous window instead.
+            '';
+          };
+
           volume-up = lib.mkOption {
             type = lib.types.nullOr lib.types.package;
             default = null;
@@ -280,21 +311,6 @@
 
               The package's main program should slightly decrease
               brightness on the main monitor.
-            '';
-          };
-
-          kando = lib.mkOption {
-            type = lib.types.nullOr lib.types.package;
-            default = null;
-            description = ''
-              Kando pie menu command.
-
-              The package's main program should emulate dmenu behavior
-              (https://tools.suckless.org/dmenu/). It should take strings
-              from stdin delimited by newline characters,
-              display a pie menu where the strings
-              from stdin are choices and print the user selected
-              string on stdout.
             '';
           };
         };

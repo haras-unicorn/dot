@@ -24,10 +24,11 @@
       polarity = if config.stylix.polarity == "dark" then "dark" else "light";
       wallpaper = config.stylix.image;
       theme = "stylix";
-      margin = 8;
+      margin = selfLib.compositor.strut;
       spacing = margin * 2;
       thickness = margin * 3;
       surfaces = "^noctalia-(bar-[^\"]+|notification|dock|panel|attached-panel|osd)$";
+      notifications = "^noctalia-notification$";
 
       makeCommand =
         name: text:
@@ -44,6 +45,9 @@
         dot.commands = {
           launcher = makeCommand "launcher" "msg panel-toggle launcher";
           emoji = makeCommand "emoji" "msg panel-toggle launcher /emo";
+          clipboard-history = makeCommand "clipboard-history" "msg panel-toggle clipboard";
+          window-switcher = makeCommand "window-switcher" "msg window-switcher hold";
+          window-switcher-reverse = makeCommand "window-switcher-reverse" "msg window-switcher hold reverse";
           dmenu = makeCommand "dmenu" "dmenu";
           screenshot = makeCommand "screenshot" "msg screenshot-fullscreen pick";
           regionshot = makeCommand "regionshot" "msg screenshot-region";
@@ -67,6 +71,7 @@
                 transparency_mode = "soft";
                 floating_offset = margin;
               };
+              window_switcher.mru = true;
               screenshot = {
                 filename_pattern = config.dot.desktop.timestamp;
                 directory = config.dot.desktop.screenshots;
@@ -306,35 +311,21 @@
           };
         };
 
-        # NOTE: https://github.com/noctalia-dev/noctalia-docs/blob/cec177a6b9bf928d148a669c6979cd0f62da0757/src/content/docs/v5/compositor-settings/niri.mdx
         programs.noctalia.settings.shell.niri_overview_type_to_launch_enabled = true;
-        wayland.windowManager.niri.settings = {
-          debug.honor-xdg-activation-with-invalid-serial = { };
-
-          _children = [
-            {
-              layer-rule = {
-                match._props.namespace = "^noctalia-backdrop";
-                place-within-backdrop = true;
-              };
-            }
-            {
-              layer-rule = {
-                match._props.namespace = surfaces;
-                background-effect.xray = false;
-              };
-            }
-          ];
-        };
-
-        # NOTE: https://github.com/noctalia-dev/noctalia-docs/blob/6f8fb9185bb49f1481a2e490b31611ff91b32a4b/src/content/docs/noctalia/compositor-settings/umbriel.mdx
         programs.noctalia.settings.shell.umbriel_overview_type_to_launch_enabled = true;
-        programs.umbriel.settings.layer_rule = [
+
+        dot.desktop.layerrules = [
           {
-            match.namespace = surfaces;
-            blur = true;
-            blur_ignore_alpha = 0.6;
-            blur_optimized = false;
+            rule = "backdrop";
+            arg = "^noctalia-backdrop";
+          }
+          {
+            rule = "live-blur";
+            arg = surfaces;
+          }
+          {
+            rule = "hide-from-capture";
+            arg = notifications;
           }
         ];
 
