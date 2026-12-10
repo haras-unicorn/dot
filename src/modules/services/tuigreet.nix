@@ -14,7 +14,8 @@
       sessions = "tuigreet/wayland-sessions";
     in
     lib.mkIf (hardware.visual && hardware.wayland) {
-      environment.etc.${sessions}.source = "${config.dot.desktop.sessions}/share/wayland-sessions";
+      environment.etc.${sessions}.source =
+        "${config.dot.desktop.sessions}/share/wayland-sessions";
 
       # NOTE: no --user-menu because together with --remember and a single user
       # it breaks the login: https://github.com/tuigreet/tuigreet/issues/216
