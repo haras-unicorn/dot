@@ -12,6 +12,34 @@
       hardware = osConfig.dot.hardware;
     in
     lib.mkIf hardware.browser {
+      dot.desktop.windowrules = [
+        {
+          rule = "corner";
+          selector = "title";
+          arg = "^(Picture-in-Picture|Picture in picture)$";
+        }
+        {
+          rule = "float";
+          selector = "class";
+          arg = "org.gnome.Loupe";
+        }
+        {
+          rule = "float";
+          selector = "class";
+          arg = "org.kde.okular";
+        }
+        {
+          rule = "float";
+          selector = "class";
+          arg = "vlc";
+        }
+        {
+          rule = "float";
+          selector = "class";
+          arg = "xarchiver";
+        }
+      ];
+
       dot.mime.apps = [
         {
           package = pkgs.transmission_4-gtk;

@@ -25,6 +25,7 @@
             user.default = config.dot.user.user;
             appearance = {
               scheme = "Synced";
+              scheme_selector_position = "hidden";
               theme_mode = config.stylix.polarity;
               font_family = config.stylix.fonts.sansSerif.name;
               palette = selfLib.noctalia.palette colors;

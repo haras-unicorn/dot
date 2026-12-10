@@ -30,8 +30,8 @@
     let
       hardware = osConfig.dot.hardware;
 
-      type = pkgs.writeShellApplication {
-        name = "type";
+      type-text = pkgs.writeShellApplication {
+        name = "type-text";
         runtimeInputs = [
           pkgs.ydotool
         ];
@@ -41,6 +41,6 @@
       };
     in
     lib.mkIf hardware.visual {
-      dot.commands.type = type;
+      dot.commands.type-text = type-text;
     };
 }

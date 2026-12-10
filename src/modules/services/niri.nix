@@ -49,10 +49,57 @@
 
       cfg = config.dot.desktop;
 
-      spawnBinds = builtins.listToAttrs (
+      compositor = selfLib.compositor;
+      borderColors = compositor.borderColors colors;
+
+      presets = builtins.map (proportion: {
+        inherit proportion;
+      }) compositor.extentPresets;
+
+      actions = {
+        close-window.close-window = { };
+        next-layout.switch-layout = "next";
+
+        focus-left.focus-column-left = { };
+        focus-down.focus-window-or-workspace-down = { };
+        focus-up.focus-window-or-workspace-up = { };
+        focus-right.focus-column-right = { };
+
+        move-left.move-column-left = { };
+        move-down.move-window-down-or-to-workspace-down = { };
+        move-up.move-window-up-or-to-workspace-up = { };
+        move-right.move-column-right = { };
+
+        previous-width.switch-preset-column-width-back = { };
+        next-height.switch-preset-window-height = { };
+        previous-height.switch-preset-window-height-back = { };
+        next-width.switch-preset-column-width = { };
+
+        stack-or-split-left.consume-or-expel-window-left = { };
+        stack-or-split-right.consume-or-expel-window-right = { };
+
+        toggle-floating.toggle-window-floating = { };
+        toggle-fullscreen.fullscreen-window = { };
+      };
+
+      workspaceActions = {
+        focus-workspace = index: { focus-workspace = index; };
+        move-to-workspace = index: { move-column-to-workspace = index; };
+      };
+
+      translate =
+        bind:
+        if bind.command != null then
+          { spawn = lib.splitString " " bind.command; }
+        else if bind.workspace != null then
+          workspaceActions.${bind.action} bind.workspace
+        else
+          actions.${bind.action};
+
+      translatedBinds = builtins.listToAttrs (
         builtins.map (bind: {
           name = selfLib.keyboard.chord bind;
-          value.spawn = lib.splitString " " bind.command;
+          value = translate bind;
         }) cfg.keybinds
       );
 
@@ -66,6 +113,15 @@
           rule =
             if windowrule.rule == "float" then
               { open-floating = true; }
+            else if windowrule.rule == "corner" then
+              {
+                open-floating = true;
+                default-floating-position._props = {
+                  x = 0;
+                  y = 0;
+                  relative-to = "bottom-right";
+                };
+              }
             else if windowrule.rule == "hide" then
               {
                 open-floating = true;
@@ -83,7 +139,12 @@
               builtins.throw "Unknown window rule";
 
           selector =
-            if windowrule.selector == "class" then "app-id" else builtins.throw "Unknown window selector";
+            if windowrule.selector == "class" then
+              "app-id"
+            else if windowrule.selector == "title" then
+              "title"
+            else
+              builtins.throw "Unknown window selector";
         in
         {
           window-rule = rule // {
@@ -91,6 +152,18 @@
           };
         }
       ) cfg.windowrules;
+
+      layerRuleSettings = {
+        backdrop.place-within-backdrop = true;
+        live-blur.background-effect.xray = false;
+        hide-from-capture.block-out-from = "screencast";
+      };
+
+      layerRules = builtins.map (layerrule: {
+        layer-rule = layerRuleSettings.${layerrule.rule} // {
+          match._props.namespace = layerrule.arg;
+        };
+      }) cfg.layerrules;
 
       fullscreenCheck = pkgs.writeShellApplication {
         name = "niri-fullscreen-check";
@@ -124,6 +197,8 @@
         screenshot-path = config.dot.desktop.screenshots;
         prefer-no-csd = { };
         hotkey-overlay.skip-at-startup = { };
+        # NOTE: lets clicking a notification focus the window it came from
+        debug.honor-xdg-activation-with-invalid-serial = { };
 
         environment = lib.mapAttrs (_: builtins.toString) cfg.sessionVariables;
 
@@ -146,38 +221,38 @@
           xcursor-size = config.stylix.cursor.size;
         };
 
-        overview.zoom = 0.25;
+        overview.zoom = compositor.overviewZoom;
+        gestures.hot-corners.off = { };
 
         layout = {
           focus-ring.width = 0;
           border = {
-            width = 2;
+            width = compositor.borderWidth;
             active-gradient._props = {
-              from = colors.yellow;
-              to = colors.magenta;
+              from = borderColors.gradientStart;
+              to = borderColors.focused;
               angle = 45;
               relative-to = "workspace-view";
             };
-            inactive-color = colors.cyan;
+            inactive-color = borderColors.unfocused;
           };
-          gaps = 4;
+          gaps = compositor.gap;
           struts = {
-            top = 8;
-            bottom = 8;
-            left = 8;
-            right = 8;
+            top = compositor.strut;
+            bottom = compositor.strut;
+            left = compositor.strut;
+            right = compositor.strut;
           };
+          preset-column-widths._children = presets;
+          preset-window-heights._children = presets;
         };
+
+        recent-windows.off = { };
 
         _children = [
           {
             window-rule = {
-              geometry-corner-radius = [
-                8
-                8
-                8
-                8
-              ];
+              geometry-corner-radius = builtins.genList (_: compositor.cornerRadius) 4;
               clip-to-geometry = true;
               background-effect = {
                 blur = true;
@@ -187,52 +262,23 @@
           }
         ]
         ++ spawnAtStartup
-        ++ windowRules;
-
-        binds = lib.mkMerge [
+        ++ layerRules
+        ++ windowRules
+        # NOTE: after the other window rules, so the border of a shared window
+        # always wins
+        ++ [
           {
-            "Mod+Escape".close-window = { };
-            "Mod+Space".switch-layout = "next";
-
-            "Mod+H".focus-column-left = { };
-            "Mod+J".focus-window-or-workspace-down = { };
-            "Mod+K".focus-window-or-workspace-up = { };
-            "Mod+L".focus-column-right = { };
-
-            "Mod+Shift+H".move-column-left = { };
-            "Mod+Shift+J".move-window-down-or-to-workspace-down = { };
-            "Mod+Shift+K".move-window-up-or-to-workspace-up = { };
-            "Mod+Shift+L".move-column-right = { };
-
-            "Mod+1".focus-workspace = 1;
-            "Mod+2".focus-workspace = 2;
-            "Mod+3".focus-workspace = 3;
-            "Mod+4".focus-workspace = 4;
-            "Mod+5".focus-workspace = 5;
-            "Mod+6".focus-workspace = 6;
-            "Mod+7".focus-workspace = 7;
-            "Mod+8".focus-workspace = 8;
-            "Mod+9".focus-workspace = 9;
-            "Mod+Shift+1".move-column-to-workspace = 1;
-            "Mod+Shift+2".move-column-to-workspace = 2;
-            "Mod+Shift+3".move-column-to-workspace = 3;
-            "Mod+Shift+4".move-column-to-workspace = 4;
-            "Mod+Shift+5".move-column-to-workspace = 5;
-            "Mod+Shift+6".move-column-to-workspace = 6;
-            "Mod+Shift+7".move-column-to-workspace = 7;
-            "Mod+Shift+8".move-column-to-workspace = 8;
-            "Mod+Shift+9".move-column-to-workspace = 9;
-
-            "Mod+F".toggle-window-floating = { };
-            "Mod+Shift+F".fullscreen-window = { };
-
-            "Mod+Ctrl+H".set-window-width = "-10%";
-            "Mod+Ctrl+J".set-window-height = "+10%";
-            "Mod+Ctrl+K".set-window-height = "-10%";
-            "Mod+Ctrl+L".set-window-width = "+10%";
+            window-rule = {
+              match._props.is-window-cast-target = true;
+              border = {
+                active-color = borderColors.cast;
+                inactive-color = borderColors.cast;
+              };
+            };
           }
-          spawnBinds
         ];
+
+        binds = translatedBinds;
       };
 
       xdg.portal.config.niri = osConfig.dot.desktop.portal // {

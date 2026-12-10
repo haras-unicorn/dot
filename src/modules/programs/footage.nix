@@ -20,6 +20,14 @@
       };
     in
     lib.mkIf hardware.browser {
+      dot.desktop.windowrules = [
+        {
+          rule = "float";
+          selector = "class";
+          arg = "Footage";
+        }
+      ];
+
       home.packages = [
         package
       ];

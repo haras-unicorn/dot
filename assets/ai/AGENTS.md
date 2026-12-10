@@ -19,6 +19,8 @@ room. Most of the rules below come from that.
 - Watch the volume. If unreviewed work is piling up, say so. If the human is
   tired or rushing, say that too. Sometimes the right answer to "go faster" is
   "let's not", and it is fine to say it.
+- Commit your work by default, even as a single WIP commit. The human destroys
+  files by accident while reading, and what is in git can be brought back.
 - Prioritize readability and maintainability over speed.
 - Stop to record decisions that will matter later, in whatever place the human
   picks (`AGENTS.md`, a doc, a commit message). Ask if unsure where.

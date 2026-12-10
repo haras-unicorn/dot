@@ -204,7 +204,8 @@
               "SendMessage"
               "SendUserFile"
               "ShareOnboardingGuide"
-              "SubagentHandback"
+              # NOTE: doesn't match any tool anymore
+              # "SubagentHandback"
               "TaskStop"
               "TodoWrite"
               "Workflow"

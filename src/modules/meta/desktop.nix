@@ -100,12 +100,65 @@
 
           keybinds = lib.mkOption {
             type = lib.types.listOf (
-              lib.types.lazyAttrsOf (
-                lib.types.oneOf [
-                  lib.types.str
-                  (lib.types.listOf lib.types.str)
-                ]
-              )
+              lib.types.submodule {
+                options.mods = lib.mkOption {
+                  type = lib.types.listOf lib.types.str;
+                  description = ''
+                    Modifiers to hold: super, ctrl, shift or alt.
+                  '';
+                };
+                options.key = lib.mkOption {
+                  type = lib.types.str;
+                  description = ''
+                    Key to press.
+                  '';
+                };
+                options.command = lib.mkOption {
+                  type = lib.types.nullOr lib.types.str;
+                  default = null;
+                  description = ''
+                    Command to run. Give either this or an action.
+                  '';
+                };
+                options.action = lib.mkOption {
+                  type = lib.types.nullOr (
+                    lib.types.enum [
+                      "close-window"
+                      "next-layout"
+                      "focus-left"
+                      "focus-down"
+                      "focus-up"
+                      "focus-right"
+                      "move-left"
+                      "move-down"
+                      "move-up"
+                      "move-right"
+                      "previous-width"
+                      "next-width"
+                      "previous-height"
+                      "next-height"
+                      "stack-or-split-left"
+                      "stack-or-split-right"
+                      "toggle-floating"
+                      "toggle-fullscreen"
+                      "focus-workspace"
+                      "move-to-workspace"
+                    ]
+                  );
+                  default = null;
+                  description = ''
+                    What the desktop environment does itself. Give either this
+                    or a command.
+                  '';
+                };
+                options.workspace = lib.mkOption {
+                  type = lib.types.nullOr lib.types.ints.positive;
+                  default = null;
+                  description = ''
+                    Workspace number, for the workspace actions.
+                  '';
+                };
+              }
             );
             default = [ ];
             description = ''
@@ -126,7 +179,39 @@
                 };
                 options.arg = lib.mkOption {
                   type = lib.types.str;
-                  description = "Selector argument with which to match";
+                  description = ''
+                    Regular expression the selector has to match. It can match
+                    anywhere in the value unless anchored.
+                  '';
+                };
+              }
+            );
+            default = [ ];
+          };
+
+          layerrules = lib.mkOption {
+            type = lib.types.listOf (
+              lib.types.submodule {
+                options.rule = lib.mkOption {
+                  type = lib.types.enum [
+                    "backdrop"
+                    "live-blur"
+                    "hide-from-capture"
+                  ];
+                  description = ''
+                    What to do with a layer surface, like a bar or a
+                    notification. "backdrop" shows it behind the workspaces in
+                    the overview, "live-blur" blurs the windows behind it and
+                    not just the wallpaper, and "hide-from-capture" keeps it out
+                    of screen sharing.
+                  '';
+                };
+                options.arg = lib.mkOption {
+                  type = lib.types.str;
+                  description = ''
+                    Regular expression the namespace of the surface has to
+                    match.
+                  '';
                 };
               }
             );
