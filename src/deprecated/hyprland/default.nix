@@ -1,3 +1,5 @@
+{ selfLib, ... }:
+
 {
   self.lib.deprecated.nixosModules.hyprland =
     {
@@ -11,6 +13,17 @@
       hardware = config.dot.hardware;
     in
     lib.mkIf (hardware.graphics && hardware.wayland) {
+      dot.nvidia.profiles = [
+        {
+          name = "limit-free-buffer-pool-hyprland";
+          index = 52;
+          value = selfLib.nvidia.limitFreeBufferPool {
+            feature = "cmdline";
+            matches = "Hyprland";
+          };
+        }
+      ];
+
       dot.desktop.startup = [
         {
           name = "Hyprland";

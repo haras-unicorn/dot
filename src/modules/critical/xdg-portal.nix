@@ -24,7 +24,7 @@
         pkgs.kdePackages.xdg-desktop-portal-kde
         pkgs.gnome-keyring
       ];
-      xdg.portal.config.common = {
+      dot.desktop.portal = {
         default = [
           "gtk"
           "kde"
@@ -32,6 +32,7 @@
         "org.freedesktop.impl.portal.Secret" = [ "gnome-keyring" ];
         "org.freedesktop.impl.portal.FileChooser" = [ "kde" ];
       };
+      xdg.portal.config.common = config.dot.desktop.portal;
     };
 
   self.homeModules.xdg-portal.value =
@@ -65,13 +66,6 @@
         pkgs.kdePackages.xdg-desktop-portal-kde
         pkgs.gnome-keyring
       ];
-      xdg.portal.config.common = {
-        default = [
-          "gtk"
-          "kde"
-        ];
-        "org.freedesktop.impl.portal.Secret" = [ "gnome-keyring" ];
-        "org.freedesktop.impl.portal.FileChooser" = [ "kde" ];
-      };
+      xdg.portal.config.common = osConfig.dot.desktop.portal;
     };
 }

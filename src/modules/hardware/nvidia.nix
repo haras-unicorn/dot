@@ -26,6 +26,8 @@
       enableIntegrated = integrated != null;
       cuda = default.version == "latest" || default.version == "production";
 
+      profiles = config.dot.nvidia.profiles;
+
       hardwareAccelerationVariables = {
         LIBVA_DRIVER_NAME = "nvidia";
         VDPAU_DRIVER = "va_gl";
@@ -65,8 +67,25 @@
         "nvidia_uvm" # NOTE: sometimes CUDA forgets to auto-load
       ];
 
-      environment.etc."nvidia/nvidia-application-profiles-rc.d/50-limit-free-buffer-pool.json".source =
-        ./50-limit-free-buffer-pool.json;
+      assertions = [
+        {
+          assertion = lib.allUnique (builtins.map (profile: profile.index) profiles);
+          message = "Two `dot.nvidia.profiles` have the same index.";
+        }
+        {
+          assertion = lib.allUnique (builtins.map (profile: profile.name) profiles);
+          message = "Two `dot.nvidia.profiles` have the same name.";
+        }
+      ];
+
+      environment.etc = builtins.listToAttrs (
+        builtins.map (profile: {
+          name =
+            "nvidia/nvidia-application-profiles-rc.d/"
+            + "${lib.fixedWidthNumber 2 profile.index}-${profile.name}.json";
+          value.text = builtins.toJSON profile.value;
+        }) profiles
+      );
 
       # NOTE: needed for suspend
       boot.extraModprobeConfig = ''

@@ -1,4 +1,4 @@
-{ inputs, ... }:
+{ inputs, selfLib, ... }:
 
 # NOTE: the stylix release in use has no noctalia target yet, so the theme is
 # built here https://github.com/nix-community/stylix/commit/831414670d6b5b3aebb99e5ee6d3dac73f2a3f02
@@ -18,6 +18,7 @@
       package = config.programs.noctalia.package;
 
       colors = config.lib.stylix.colors.withHashtag;
+      palette = selfLib.noctalia.palette colors;
       fonts = config.stylix.fonts;
       opacity = config.stylix.opacity;
       polarity = if config.stylix.polarity == "dark" then "dark" else "light";
@@ -26,6 +27,7 @@
       margin = 8;
       spacing = margin * 2;
       thickness = margin * 3;
+      surfaces = "^noctalia-(bar-[^\"]+|notification|dock|panel|attached-panel|osd)$";
 
       makeCommand =
         name: text:
@@ -196,22 +198,22 @@
           };
 
           customPalettes.${theme}.${polarity} = {
-            mPrimary = colors.base0D;
-            mOnPrimary = colors.base00;
-            mSecondary = colors.base0E;
-            mOnSecondary = colors.base00;
-            mTertiary = colors.base0C;
-            mOnTertiary = colors.base00;
-            mError = colors.base08;
-            mOnError = colors.base00;
-            mSurface = colors.base00;
-            mOnSurface = colors.base05;
-            mHover = colors.base0C;
-            mOnHover = colors.base00;
-            mSurfaceVariant = colors.base01;
-            mOnSurfaceVariant = colors.base04;
-            mOutline = colors.base03;
-            mShadow = colors.base00;
+            mPrimary = palette.primary;
+            mOnPrimary = palette.on_primary;
+            mSecondary = palette.secondary;
+            mOnSecondary = palette.on_secondary;
+            mTertiary = palette.tertiary;
+            mOnTertiary = palette.on_tertiary;
+            mError = palette.error;
+            mOnError = palette.on_error;
+            mSurface = palette.surface;
+            mOnSurface = palette.on_surface;
+            mHover = palette.hover;
+            mOnHover = palette.on_hover;
+            mSurfaceVariant = palette.surface_variant;
+            mOnSurfaceVariant = palette.on_surface_variant;
+            mOutline = palette.outline;
+            mShadow = palette.shadow;
             terminal = {
               foreground = colors.base05;
               background = colors.base00;
@@ -306,23 +308,35 @@
 
         # NOTE: https://github.com/noctalia-dev/noctalia-docs/blob/cec177a6b9bf928d148a669c6979cd0f62da0757/src/content/docs/v5/compositor-settings/niri.mdx
         programs.noctalia.settings.shell.niri_overview_type_to_launch_enabled = true;
-        xdg.configFile."niri/config.kdl".text = ''
-          debug {
-            honor-xdg-activation-with-invalid-serial
-          }
+        wayland.windowManager.niri.settings = {
+          debug.honor-xdg-activation-with-invalid-serial = { };
 
-          layer-rule {
-            match namespace="^noctalia-backdrop"
-            place-within-backdrop true
-          }
-
-          layer-rule {
-            match namespace="^noctalia-(bar-[^\"]+|notification|dock|panel|attached-panel|osd)$"
-            background-effect {
-              xray false
+          _children = [
+            {
+              layer-rule = {
+                match._props.namespace = "^noctalia-backdrop";
+                place-within-backdrop = true;
+              };
             }
+            {
+              layer-rule = {
+                match._props.namespace = surfaces;
+                background-effect.xray = false;
+              };
+            }
+          ];
+        };
+
+        # NOTE: https://github.com/noctalia-dev/noctalia-docs/blob/6f8fb9185bb49f1481a2e490b31611ff91b32a4b/src/content/docs/noctalia/compositor-settings/umbriel.mdx
+        programs.noctalia.settings.shell.umbriel_overview_type_to_launch_enabled = true;
+        programs.umbriel.settings.layer_rule = [
+          {
+            match.namespace = surfaces;
+            blur = true;
+            blur_ignore_alpha = 0.6;
+            blur_optimized = false;
           }
-        '';
+        ];
 
         dot.desktop.windowrules = [
           {

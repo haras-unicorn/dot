@@ -12,8 +12,6 @@
       package = pkgs.nemo;
     in
     lib.mkIf hardware.browser {
-      dot.programs.files.package = package;
-
       dot.desktop.windowrules = [
         {
           rule = "float";
