@@ -128,17 +128,23 @@
           ignoreWriteProtectedConfigFiles = true;
           hardwareAcceleration = true;
         };
-        # NOTE: https://github.com/kando-menu/kando-menu.github.io/blob/dbecdff42e3d4b8ac07e9821b183df11f770473d/src/content/docs/installation-on-linux.mdx#-niri
-        "niri/config.kdl".text = ''
-          window-rule {
-            match title="Kando Menu"
-            open-floating true
-            focus-ring { off; }
-            border { off; }
-            shadow { off; }
-            default-floating-position x=0 y=0
-          }
-        '';
       };
+
+      # NOTE: https://github.com/kando-menu/kando-menu.github.io/blob/dbecdff42e3d4b8ac07e9821b183df11f770473d/src/content/docs/installation-on-linux.mdx#-niri
+      wayland.windowManager.niri.settings._children = [
+        {
+          window-rule = {
+            match._props.title = "Kando Menu";
+            open-floating = true;
+            focus-ring.off = { };
+            border.off = { };
+            shadow.off = { };
+            default-floating-position._props = {
+              x = 0;
+              y = 0;
+            };
+          };
+        }
+      ];
     };
 }

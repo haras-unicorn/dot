@@ -46,6 +46,13 @@
               Session startup files directory.
             '';
           };
+
+          portal = lib.mkOption {
+            type = lib.types.attrsOf (lib.types.listOf lib.types.str);
+            description = ''
+              Portal backends by interface, in order of preference.
+            '';
+          };
         };
       };
     };

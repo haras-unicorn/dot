@@ -143,7 +143,7 @@
               mdbook gsettings Solaar pwmconfig Coolbits oneline mimeapps keyseq
               sonus bluez pactl zstd xcompression easytier prismlauncher
               learnharness linuxdeploy libgpg tauri localtime kalker syncthingtray
-              adventofcode
+              adventofcode luciole cheatsheet
             ''
           )
         );

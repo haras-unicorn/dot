@@ -1,5 +1,5 @@
 {
-  self.nixosModules.tuigreet.value =
+  self.lib.deprecated.nixosModules.tuigreet =
     {
       lib,
       config,

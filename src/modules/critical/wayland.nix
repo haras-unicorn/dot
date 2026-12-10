@@ -2,6 +2,7 @@
   self.homeModules.wayland.value =
     {
       lib,
+      config,
       osConfig,
       pkgs,
       ...
@@ -22,6 +23,9 @@
         SDL_VIDEODRIVER = "wayland";
         _JAVA_AWT_WM_NONREPARENTING = "1";
       };
+
+      home.sessionVariables = config.dot.desktop.sessionVariables;
+      systemd.user.sessionVariables = config.dot.desktop.sessionVariables;
 
       home.packages = [
         pkgs.egl-wayland
