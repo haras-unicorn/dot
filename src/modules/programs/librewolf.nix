@@ -1,6 +1,10 @@
 # NOTE: https://github.com/nix-community/nur-combined/blob/master/repos/rycee/pkgs/firefox-addons/addons.json
 
 {
+  self.nixpkgs.config.allowUnfreePackageNames = [
+    "youtube-recommended-videos"
+  ];
+
   self.homeModules.librewolf.value =
     {
       pkgs,
@@ -53,6 +57,7 @@
           pkgs.nur.repos.rycee.firefox-addons.i-dont-care-about-cookies
           pkgs.nur.repos.rycee.firefox-addons.bitwarden
           pkgs.nur.repos.rycee.firefox-addons.keepassxc-browser
+          pkgs.nur.repos.rycee.firefox-addons.youtube-recommended-videos
           textarea-cache
         ];
 
