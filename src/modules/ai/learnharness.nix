@@ -37,17 +37,6 @@
         };
       };
 
-      sandboxedLearnharness = pkgs.dotPackages.makeSandboxedApp {
-        name = "learnharness-sandboxed";
-        exe = lib.getExe pkgs.harasPackages.learnharness;
-        home = config.home.homeDirectory;
-        dataDirs = [
-          dataDir
-          workspaceDir
-        ];
-        env.ELECTRON_OZONE_PLATFORM_HINT = "wayland";
-      };
-
       # NOTE: the app rewrites settings.json from its UI, so this merges the
       # enforced values into the file on every start and leaves the other
       # choices (models, theme) alone. This runs outside the sandbox, because
@@ -58,7 +47,7 @@
         text = ''
           def --wrapped main [...rest] {
             let data = r#'${dataDir}'#
-            let app = r#'${lib.getExe sandboxedLearnharness}'#
+            let app = r#'${lib.getExe pkgs.harasPackages.learnharness-bwrap}'#
             let enforced = r#'${builtins.toJSON enforcedSettings}'# | from json
             let file = $data | path join data settings.json
             mkdir ($file | path dirname)
