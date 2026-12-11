@@ -1,6 +1,7 @@
-{ selfLib, ... }:
+{ inputs, selfLib, ... }:
 
 let
+  interface = "syncthing";
   syncPort = 22000;
 in
 {
@@ -13,7 +14,6 @@ in
     let
       hardware = config.dot.hardware;
 
-      interface = "syncthing";
       # NOTE: not the EasyTier default of 11010, which another instance takes
       easytierPort = 11020;
     in
@@ -24,7 +24,6 @@ in
           environmentFiles = [ "${selfLib.easytier.configDir}/syncthing/.env" ];
           settings = {
             hostname = config.networking.hostName;
-            ipv4 = "${config.dot.syncthing.ipv4}/24";
             listeners = [
               "tcp://0.0.0.0:${builtins.toString easytierPort}"
               "udp://0.0.0.0:${builtins.toString easytierPort}"
@@ -49,6 +48,7 @@ in
 
   self.homeModules.syncthing.value =
     {
+      config,
       lib,
       pkgs,
       osConfig,
@@ -56,7 +56,26 @@ in
     }:
     let
       hardware = osConfig.dot.hardware;
-      ipv4 = osConfig.dot.syncthing.ipv4;
+
+      # NOTE: the haraspkgs helpers are not in pkgs.harasPackages of a
+      # downstream flake yet, so this extends pkgs with them like stolon does
+      harasPackages = (pkgs.extend inputs.haraspkgs.overlays.default).harasPackages;
+
+      listen = harasPackages.writeNushellApplication {
+        name = "syncthing-listen";
+        runtimeInputs = [
+          pkgs.iproute2
+          config.services.syncthing.package
+        ];
+        text = harasPackages.renderMustacheText {
+          name = "syncthing-listen.nu";
+          text = builtins.readFile ./listen.nu;
+          vars = {
+            inherit interface;
+            port = builtins.toString syncPort;
+          };
+        };
+      };
     in
     lib.mkIf (hardware.network && hardware.browser) {
       services.syncthing.enable = true;
@@ -68,7 +87,9 @@ in
       services.syncthing.overrideFolders = false;
 
       services.syncthing.settings.options = {
-        listenAddresses = [ "tcp://${ipv4}:${builtins.toString syncPort}" ];
+        # NOTE: a placeholder until syncthing-listen sets the VPN address,
+        # because the default is to listen on every interface
+        listenAddresses = [ "tcp://127.0.0.1:${builtins.toString syncPort}" ];
         globalAnnounceEnabled = false;
         localAnnounceEnabled = false;
         relaysEnabled = false;
@@ -76,6 +97,20 @@ in
         stunKeepaliveStartS = 0;
         urAccepted = -1;
         crashReportingEnabled = false;
+      };
+
+      # The address comes from EasyTier, so it is only known at runtime
+      systemd.user.services.syncthing-listen = {
+        Unit = {
+          Description = "Make Syncthing listen on its VPN address";
+          Requires = [ "syncthing-init.service" ];
+          After = [ "syncthing-init.service" ];
+        };
+        Service = {
+          ExecStart = lib.getExe listen;
+          RemainAfterExit = true;
+        };
+        Install.WantedBy = [ "default.target" ];
       };
 
       services.syncthing.tray.enable = lib.mkIf hardware.graphics true;
