@@ -21,6 +21,8 @@
 
         dot.wallpaper.static = true;
 
+        dot.syncthing.ipv4 = "10.22.0.1";
+
         dot.location = selfLib.location;
 
         hardware.facter.hintsV1.graphics.cards.vramMap = {
