@@ -5,7 +5,7 @@
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
 
-    haraspkgs.url = "github:haras-unicorn/haraspkgs/v1.7.0";
+    haraspkgs.url = "github:haras-unicorn/haraspkgs/v2.0.0";
     haraspkgs.inputs.nixpkgs.follows = "nixpkgs-unstable";
 
     nixos-facter-detection-modules.url = "github:haras-unicorn/nixos-facter-detection-modules/refs/tags/v1.1.4";

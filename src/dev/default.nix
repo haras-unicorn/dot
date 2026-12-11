@@ -1,5 +1,3 @@
-{ inputs, ... }:
-
 {
   self.devShells.default = {
     flake = true;
@@ -15,13 +13,7 @@
       let
         system = pkgs.stdenv.hostPlatform.system;
 
-        namespace = self.lib.overlays.namespace;
-
-        # NOTE: the haraspkgs helpers are not in pkgs.harasPackages of a
-        # downstream flake yet, so this extends pkgs with them like stolon does
-        harasPackages = (pkgs.extend inputs.haraspkgs.overlays.default).harasPackages;
-
-        resurrect = harasPackages.writeNushellApplication {
+        resurrect = pkgs.harasPackages.writeNushellApplication {
           name = "resurrect";
           runtimeInputs = [
             pkgs.git
@@ -219,40 +211,41 @@
           }
         );
 
-        nixfmtWrapped = pkgs.${namespace}.makeBubblewrapWrapper {
+        nixfmtWrapped = pkgs.harasPackages.makeBubblewrapWrapper {
           name = "nixfmt";
           package = pkgs.nixfmt;
         };
 
-        prettierWrapped = pkgs.${namespace}.makeBubblewrapWrapper {
+        prettierWrapped = pkgs.harasPackages.makeBubblewrapWrapper {
           name = "prettier";
           package = pkgs.prettier;
           env.NODE_OPTIONS = "--jitless";
         };
 
-        taploWrapped = pkgs.${namespace}.makeBubblewrapWrapper {
+        taploWrapped = pkgs.harasPackages.makeBubblewrapWrapper {
           name = "taplo";
           package = pkgs.taplo;
         };
 
-        cspellWrapped = pkgs.${namespace}.makeBubblewrapWrapper {
+        cspellWrapped = pkgs.harasPackages.makeBubblewrapWrapper {
           name = "cspell";
           package = pkgs.cspell;
         };
 
-        shfmtWrapped = pkgs.${namespace}.makeBubblewrapWrapper {
+        shfmtWrapped = pkgs.harasPackages.makeBubblewrapWrapper {
           name = "shfmt";
           package = pkgs.shfmt;
         };
 
-        tidyWrapped = pkgs.${namespace}.makeBubblewrapWrapper {
+        tidyWrapped = pkgs.harasPackages.makeBubblewrapWrapper {
           name = "tidy";
           package = pkgs.html-tidy;
         };
 
-        hxWrapped = pkgs.${namespace}.makeBubblewrapWrapper {
+        hxWrapped = pkgs.harasPackages.makeBubblewrapWrapper {
           name = "hx";
           package = pkgs.helix;
+          nixpakModule.bubblewrap.sharePgid = true;
           files = {
             "~/.cache/helix" = {
               mode = "rw";
