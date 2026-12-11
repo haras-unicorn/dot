@@ -11,7 +11,7 @@
     nixos-facter-detection-modules.url = "github:haras-unicorn/nixos-facter-detection-modules/refs/tags/v1.1.4";
     nixos-facter-detection-modules.inputs.nixpkgs.follows = "nixpkgs";
 
-    stolon.url = "github:haras-unicorn/stolon/refs/tags/v1.1.2";
+    stolon.url = "github:haras-unicorn/stolon/refs/tags/v1.2.0";
     stolon.inputs.nixpkgs.follows = "nixpkgs";
     stolon.inputs.home-manager.follows = "home-manager";
 
