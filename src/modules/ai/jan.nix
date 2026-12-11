@@ -1,5 +1,3 @@
-{ inputs, ... }:
-
 {
   self.nixosModules.jan.value =
     { config, lib, ... }:
@@ -125,7 +123,7 @@
       # NOTE: the folders are the data folder of Jan, and the ones the webview
       # of the Tauri app keeps for its identifier (jan.ai.app). Anything else
       # Jan writes is gone when it closes
-      sandboxedJan = pkgs.harasPackages.makeSandboxedApp {
+      sandboxedJan = pkgs.dotPackages.makeSandboxedApp {
         name = "jan-sandboxed";
         exe = "${janWayland}/bin/Jan-Desktop";
         home = config.home.homeDirectory;
@@ -138,16 +136,12 @@
         workingDirectory = workspaceDir;
       };
 
-      # NOTE: the haraspkgs helpers are not in pkgs.harasPackages of a
-      # downstream flake yet, so this extends pkgs with them like stolon does
-      harasPackages = (pkgs.extend inputs.haraspkgs.overlays.default).harasPackages;
-
       # NOTE: Jan rewrites its MCP config and settings from the UI, so this
       # copies a fresh MCP config over the old one and merges the enforced
       # settings into the file on every start, instead of linking read-only
       # files. This runs outside the sandbox, because both have to be in place
       # before Jan reads them
-      jan = harasPackages.writeNushellApplication {
+      jan = pkgs.harasPackages.writeNushellApplication {
         name = "jan";
         runtimeInputs = [ ];
         text = ''

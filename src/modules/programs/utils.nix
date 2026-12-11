@@ -39,13 +39,13 @@
       };
 
       home.packages = [
-        pkgs.harasPackages.run-disowned
-        pkgs.harasPackages.nix-run-nixpkgs
-        pkgs.harasPackages.nix-run-unstable
-        pkgs.harasPackages.nix-unfree
-        pkgs.harasPackages.nix-fast
-        pkgs.harasPackages.nix-trace
-        pkgs.harasPackages.dd-if-of
+        pkgs.dotPackages.run-disowned
+        pkgs.dotPackages.nix-run-nixpkgs
+        pkgs.dotPackages.nix-run-unstable
+        pkgs.dotPackages.nix-unfree
+        pkgs.dotPackages.nix-fast
+        pkgs.dotPackages.nix-trace
+        pkgs.dotPackages.dd-if-of
         ssh-test-container
         pkgs.htop
         pkgs.duf

@@ -38,8 +38,8 @@
     }:
     {
       home.packages = [
-        pkgs.harasPackages.inspect-gtk
-        pkgs.harasPackages.inspect-qt
+        pkgs.dotPackages.inspect-gtk
+        pkgs.dotPackages.inspect-qt
         inputs.stylix.packages.${pkgs.stdenv.hostPlatform.system}.palette-generator
       ];
 

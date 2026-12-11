@@ -1,5 +1,3 @@
-{ inputs, ... }:
-
 {
   self.homeModules.learnharness.value =
     {
@@ -39,9 +37,9 @@
         };
       };
 
-      sandboxedLearnharness = pkgs.harasPackages.makeSandboxedApp {
+      sandboxedLearnharness = pkgs.dotPackages.makeSandboxedApp {
         name = "learnharness-sandboxed";
-        exe = lib.getExe harasPackages.learnharness;
+        exe = lib.getExe pkgs.harasPackages.learnharness;
         home = config.home.homeDirectory;
         dataDirs = [
           dataDir
@@ -50,15 +48,11 @@
         env.ELECTRON_OZONE_PLATFORM_HINT = "wayland";
       };
 
-      # NOTE: the haraspkgs helpers are not in pkgs.harasPackages of a
-      # downstream flake yet, so this extends pkgs with them like stolon does
-      harasPackages = (pkgs.extend inputs.haraspkgs.overlays.default).harasPackages;
-
       # NOTE: the app rewrites settings.json from its UI, so this merges the
       # enforced values into the file on every start and leaves the other
       # choices (models, theme) alone. This runs outside the sandbox, because
       # the settings have to be in place before the app reads them
-      learnharness = harasPackages.writeNushellApplication {
+      learnharness = pkgs.harasPackages.writeNushellApplication {
         name = "learnharness";
         runtimeInputs = [ ];
         text = ''

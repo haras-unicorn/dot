@@ -7,7 +7,8 @@ directory. Haraspkgs provides the `flake-parts` and `import-tree` plumbing.
 
 - `src/` — the flake module tree; `flake.nix` passes it to `makeFlake`
   - `systems.nix` — supported systems (`x86_64-linux`, `aarch64-linux`)
-  - `namespace.nix` — sets the haraspkgs overlay namespace to `harasPackages`
+  - `namespace.nix` — sets the overlay namespace to `dotPackages`, apart from
+    the `harasPackages` that haraspkgs itself adds to `pkgs`
   - `machines/` — one file per machine; each registers a
     `self.nixosConfigurations.<name>` with `flake = true`
   - `modules/` — shared NixOS and home-manager modules, grouped by category:
@@ -42,7 +43,7 @@ directory. Haraspkgs provides the `flake-parts` and `import-tree` plumbing.
     are in `self.lib.compositor`
   - `overlays/` — standalone packages, general wrappers, and overlays; each
     registers `self.overlays.overlays.<name>.value = final: prev: { … }` and is
-    available as `pkgs.harasPackages.<name>` (namespace from `namespace.nix`)
+    available as `pkgs.dotPackages.<name>` (namespace from `namespace.nix`)
     - `sandboxed-app.nix` — `makeSandboxedApp`, a Wayland GUI app inside bwrap
       with the network, the GPU, and the data folders it is given
     - `installer.nix` — the stolon installer made from the machines: the
@@ -82,14 +83,15 @@ one back.
 ### Packages and overlays
 
 Overlays register `self.overlays.overlays.<name>.value`. With the default
-`self = true` the result is available as `pkgs.harasPackages.<name>` in NixOS,
-home-manager, and the dev shell. Set `flake = true` to export the overlay as
-`flake.overlays.<name>`; only those overlays feed `packages.<system>.<name>`,
-and a package also becomes `apps.<system>.<name>` when its `meta` has both
-`mainProgram` and `description`.
+`self = true` the result is available as `pkgs.dotPackages.<name>` in NixOS,
+home-manager, and the dev shell. The haraspkgs packages and helpers, like
+`writeNushellApplication`, are in `pkgs.harasPackages`. Set `flake = true` to
+export the overlay as `flake.overlays.<name>`; only those overlays feed
+`packages.<system>.<name>`, and a package also becomes `apps.<system>.<name>`
+when its `meta` has both `mainProgram` and `description`.
 
 An overlay can also expose a builder function instead of a package, like
-`makeSandboxedApp`. Modules call it as `pkgs.harasPackages.<name>`, with no
+`makeSandboxedApp`. Modules call it as `pkgs.dotPackages.<name>`, with no
 `selfLib` and no `pkgs` argument.
 
 Standalone packages, general-purpose tools, and reusable wrappers live in

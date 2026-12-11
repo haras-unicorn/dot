@@ -1,4 +1,4 @@
-{ inputs, selfLib, ... }:
+{ selfLib, ... }:
 
 let
   interface = "syncthing";
@@ -57,17 +57,13 @@ in
     let
       hardware = osConfig.dot.hardware;
 
-      # NOTE: the haraspkgs helpers are not in pkgs.harasPackages of a
-      # downstream flake yet, so this extends pkgs with them like stolon does
-      harasPackages = (pkgs.extend inputs.haraspkgs.overlays.default).harasPackages;
-
-      listen = harasPackages.writeNushellApplication {
+      listen = pkgs.harasPackages.writeNushellApplication {
         name = "syncthing-listen";
         runtimeInputs = [
           pkgs.iproute2
           config.services.syncthing.package
         ];
-        text = harasPackages.renderMustacheText {
+        text = pkgs.harasPackages.renderMustacheText {
           name = "syncthing-listen.nu";
           text = builtins.readFile ./listen.nu;
           vars = {

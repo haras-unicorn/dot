@@ -151,7 +151,7 @@
               sonus bluez pactl zstd xcompression easytier prismlauncher
               learnharness linuxdeploy libgpg tauri localtime kalker syncthingtray
               adventofcode luciole cheatsheet screencast layerrules layerrule
-              keepalive
+              keepalive nixpak pgid
             ''
           )
         );

@@ -23,8 +23,8 @@
     in
     {
       dot.commands = {
-        list = pkgs.harasPackages.list;
-        tree = pkgs.harasPackages.tree;
+        list = pkgs.dotPackages.list;
+        tree = pkgs.dotPackages.tree;
       };
 
       dot.programs.shell = {

@@ -3,9 +3,9 @@
     { pkgs, ... }:
     {
       home.packages = [
-        pkgs.harasPackages.rebuild
-        pkgs.harasPackages.rebuild-trace
-        pkgs.harasPackages.rebuild-chroot
+        pkgs.dotPackages.rebuild
+        pkgs.dotPackages.rebuild-trace
+        pkgs.dotPackages.rebuild-chroot
       ];
     };
 }
