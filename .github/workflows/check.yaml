@@ -26,15 +26,6 @@
               },
               {
                 "if": "runner.os == 'Linux'",
-                "name": "Enable KVM",
-                "run":
-                  "echo 'KERNEL==\"kvm\", GROUP=\"kvm\", MODE=\"0666\",
-                  OPTIONS+=\"static_node=kvm\"' | sudo tee
-                  /etc/udev/rules.d/99-kvm4all.rules\nsudo udevadm control
-                  --reload-rules\nsudo udevadm trigger --name-match=kvm\n",
-              },
-              {
-                "if": "runner.os == 'Linux'",
                 "name": "Allow unprivileged user namespaces",
                 "run":
                   "if [ -e

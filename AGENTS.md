@@ -7,7 +7,8 @@ directory. Haraspkgs provides the `flake-parts` and `import-tree` plumbing.
 
 - `src/` — the flake module tree; `flake.nix` passes it to `makeFlake`
   - `systems.nix` — supported systems (`x86_64-linux`, `aarch64-linux`)
-  - `namespace.nix` — sets the haraspkgs overlay namespace to `harasPackages`
+  - `namespace.nix` — sets the overlay namespace to `dotPackages`, apart from
+    the `harasPackages` that haraspkgs itself adds to `pkgs`
   - `machines/` — one file per machine; each registers a
     `self.nixosConfigurations.<name>` with `flake = true`
   - `modules/` — shared NixOS and home-manager modules, grouped by category:
@@ -26,14 +27,15 @@ directory. Haraspkgs provides the `flake-parts` and `import-tree` plumbing.
       is not sandboxed
     - `ai/` — Claude Code and OpenCode home modules and supporting AI services
       (`corm`, `jan`, `learnharness`, `piper`, `tesseract`, `whisper-cpp`);
-      `jan` and `learnharness` run whole inside bwrap through
-      `makeSandboxedApp`, with an empty home and only their own data folders,
-      both get their tool and privacy settings merged into their `settings.json`
-      on every start, Jan gets no MCP server but `web`, and LearnHarness gets a
-      read-only workspace folder; `corm` also adds the memory MCP server
-      (`mcp-semantic-memory` on SQLite, embedding through the corm embedding
-      server), and it is switched off by `enabled` at the top of its file for
-      now, because its models do not fit the offline images
+      `jan` and `learnharness` run whole inside bwrap through the `jan-bwrap`
+      and `learnharness-bwrap` packages of haraspkgs, with an empty home and
+      only their own data folders, both get their tool and privacy settings
+      merged into their `settings.json` on every start, Jan gets no MCP server
+      but `web`, and LearnHarness gets a read-only workspace folder; `corm` also
+      adds the memory MCP server (`mcp-semantic-memory` on SQLite, embedding
+      through the corm embedding server), and it is switched off by `enabled` at
+      the top of its file for now, because its models do not fit the offline
+      images
   - `resurrected/` — where `dev resurrect` puts a deleted module; it only exists
     while one is being brought back
   - `lib/` — `self.lib` helpers shared across the flake; `self.lib.ai` loads the
@@ -42,9 +44,7 @@ directory. Haraspkgs provides the `flake-parts` and `import-tree` plumbing.
     are in `self.lib.compositor`
   - `overlays/` — standalone packages, general wrappers, and overlays; each
     registers `self.overlays.overlays.<name>.value = final: prev: { … }` and is
-    available as `pkgs.harasPackages.<name>` (namespace from `namespace.nix`)
-    - `sandboxed-app.nix` — `makeSandboxedApp`, a Wayland GUI app inside bwrap
-      with the network, the GPU, and the data folders it is given
+    available as `pkgs.dotPackages.<name>` (namespace from `namespace.nix`)
     - `installer.nix` — the stolon installer made from the machines: the
       installer, `installer-image`, and the offline `<machine>-image` of every
       stolon machine, all with the RTL88x2BU Wi-Fi driver from
@@ -82,15 +82,12 @@ one back.
 ### Packages and overlays
 
 Overlays register `self.overlays.overlays.<name>.value`. With the default
-`self = true` the result is available as `pkgs.harasPackages.<name>` in NixOS,
-home-manager, and the dev shell. Set `flake = true` to export the overlay as
-`flake.overlays.<name>`; only those overlays feed `packages.<system>.<name>`,
-and a package also becomes `apps.<system>.<name>` when its `meta` has both
-`mainProgram` and `description`.
-
-An overlay can also expose a builder function instead of a package, like
-`makeSandboxedApp`. Modules call it as `pkgs.harasPackages.<name>`, with no
-`selfLib` and no `pkgs` argument.
+`self = true` the result is available as `pkgs.dotPackages.<name>` in NixOS,
+home-manager, and the dev shell. The haraspkgs packages and helpers, like
+`writeNushellApplication`, are in `pkgs.harasPackages`. Set `flake = true` to
+export the overlay as `flake.overlays.<name>`; only those overlays feed
+`packages.<system>.<name>`, and a package also becomes `apps.<system>.<name>`
+when its `meta` has both `mainProgram` and `description`.
 
 Standalone packages, general-purpose tools, and reusable wrappers live in
 `src/overlays/` (for example `utils` and `clipboard`). Overlay values are

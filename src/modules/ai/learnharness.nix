@@ -1,5 +1,3 @@
-{ inputs, ... }:
-
 {
   self.homeModules.learnharness.value =
     {
@@ -39,32 +37,17 @@
         };
       };
 
-      sandboxedLearnharness = pkgs.harasPackages.makeSandboxedApp {
-        name = "learnharness-sandboxed";
-        exe = lib.getExe harasPackages.learnharness;
-        home = config.home.homeDirectory;
-        dataDirs = [
-          dataDir
-          workspaceDir
-        ];
-        env.ELECTRON_OZONE_PLATFORM_HINT = "wayland";
-      };
-
-      # NOTE: the haraspkgs helpers are not in pkgs.harasPackages of a
-      # downstream flake yet, so this extends pkgs with them like stolon does
-      harasPackages = (pkgs.extend inputs.haraspkgs.overlays.default).harasPackages;
-
       # NOTE: the app rewrites settings.json from its UI, so this merges the
       # enforced values into the file on every start and leaves the other
       # choices (models, theme) alone. This runs outside the sandbox, because
       # the settings have to be in place before the app reads them
-      learnharness = harasPackages.writeNushellApplication {
+      learnharness = pkgs.harasPackages.writeNushellApplication {
         name = "learnharness";
         runtimeInputs = [ ];
         text = ''
           def --wrapped main [...rest] {
             let data = r#'${dataDir}'#
-            let app = r#'${lib.getExe sandboxedLearnharness}'#
+            let app = r#'${lib.getExe pkgs.harasPackages.learnharness-bwrap}'#
             let enforced = r#'${builtins.toJSON enforcedSettings}'# | from json
             let file = $data | path join data settings.json
             mkdir ($file | path dirname)

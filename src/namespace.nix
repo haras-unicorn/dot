@@ -1,3 +1,3 @@
 {
-  self.overlays.namespace = "harasPackages";
+  self.overlays.namespace = "dotPackages";
 }

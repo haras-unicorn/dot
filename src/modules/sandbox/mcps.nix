@@ -61,8 +61,10 @@
       ];
 
       nixMcpServer = inputs.mcp-nix.packages.${system}.mcp-nix-podman;
+      # NOTE: the default sandbox of the server has the network, and this one
+      # stays off it
       gitMcpServerBwrap = inputs.haraspkgs.packages.${system}.git-mcp-server-bwrap.override {
-        bwrapArgs = bwrapBase;
+        nixpakModule.bubblewrap.network = false;
       };
       filesystemMcpServer = inputs.haraspkgs.packages.${system}.mcp-server-filesystem-bwrap;
       planMcpServer = inputs.mcp-plan.packages.${system}.mcp-plan;

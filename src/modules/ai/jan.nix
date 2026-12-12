@@ -1,5 +1,3 @@
-{ inputs, ... }:
-
 {
   self.nixosModules.jan.value =
     { config, lib, ... }:
@@ -95,59 +93,18 @@
         };
       };
 
-      # NOTE: the AppImage of Jan starts through a hook of the linuxdeploy GTK
-      # plugin that sets GDK_BACKEND=x11, and the sandbox has no X11, so GTK
-      # cannot open a display. The hook runs inside the app, so no environment
-      # variable can beat it. This extracts the same AppImage (the source comes
-      # from the package, so there is no second hash to keep) with that line
-      # changed, and wraps it the way nixpkgs does. The build fails loudly when
-      # the line is not there anymore
-      janContents = unstablePkgs.appimageTools.extract {
-        pname = "jan";
-        version = lib.getVersion unstablePkgs.jan;
-        src = unstablePkgs.jan.src;
-        postExtract = ''
-          chmod --recursive u+w $out
-          grep --recursive --null --files-with-matches \
-            --include=AppRun --include='*.sh' 'GDK_BACKEND=x11' $out \
-            | xargs --null sed --in-place 's/GDK_BACKEND=x11/GDK_BACKEND=wayland/'
-        '';
+      # NOTE: haraspkgs builds the sandbox of Jan around the package of its
+      # pkgs, and the unstable one is the version wanted here
+      sandboxedJan = pkgs.harasPackages.jan-bwrap.override {
+        jan = unstablePkgs.jan;
       };
-
-      janWayland = unstablePkgs.appimageTools.wrapAppImage {
-        pname = "jan";
-        version = lib.getVersion unstablePkgs.jan;
-        src = janContents;
-        executableName = "Jan-Desktop";
-        extraPkgs = packages: [ packages.libgpg-error ];
-      };
-
-      # NOTE: the folders are the data folder of Jan, and the ones the webview
-      # of the Tauri app keeps for its identifier (jan.ai.app). Anything else
-      # Jan writes is gone when it closes
-      sandboxedJan = pkgs.harasPackages.makeSandboxedApp {
-        name = "jan-sandboxed";
-        exe = "${janWayland}/bin/Jan-Desktop";
-        home = config.home.homeDirectory;
-        dataDirs = [
-          "${config.xdg.dataHome}/Jan"
-          "${config.xdg.dataHome}/jan.ai.app"
-          "${config.xdg.configHome}/jan.ai.app"
-          "${config.xdg.cacheHome}/jan.ai.app"
-        ];
-        workingDirectory = workspaceDir;
-      };
-
-      # NOTE: the haraspkgs helpers are not in pkgs.harasPackages of a
-      # downstream flake yet, so this extends pkgs with them like stolon does
-      harasPackages = (pkgs.extend inputs.haraspkgs.overlays.default).harasPackages;
 
       # NOTE: Jan rewrites its MCP config and settings from the UI, so this
       # copies a fresh MCP config over the old one and merges the enforced
       # settings into the file on every start, instead of linking read-only
       # files. This runs outside the sandbox, because both have to be in place
       # before Jan reads them
-      jan = harasPackages.writeNushellApplication {
+      jan = pkgs.harasPackages.writeNushellApplication {
         name = "jan";
         runtimeInputs = [ ];
         text = ''

@@ -213,11 +213,7 @@ in
         MCP_SEMANTIC_MEMORY__EMBEDDING__QUERY_PREFIX = "Instruct: Given a question, retrieve the memories that answer it\nQuery: ";
       };
 
-      # NOTE: the haraspkgs helpers are not in pkgs.harasPackages of a
-      # downstream flake yet, so this extends pkgs with them like stolon does
-      harasPackages = (pkgs.extend inputs.haraspkgs.overlays.default).harasPackages;
-
-      memoryMcpServerWrapper = harasPackages.writeNushellApplication {
+      memoryMcpServerWrapper = pkgs.harasPackages.writeNushellApplication {
         name = "dot-memory-mcp-server";
         text = ''
           def --wrapped main [...rest] {

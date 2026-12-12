@@ -1,3 +1,5 @@
+{ selfLib, ... }:
+
 {
   self.nixpkgs.config.allowUnfreePackageNames = [ "minecraft-server" ];
 
@@ -40,7 +42,6 @@
       serverPort = 25566;
 
       minecraftDataDir = "/var/lib/minecraft";
-      easytierConfigDir = "/etc/easytier";
 
       lazymcConfig = (pkgs.formats.toml { }).generate "lazymc.toml" {
         public.address = "0.0.0.0:${builtins.toString port}";
@@ -88,7 +89,7 @@
         enable = true;
         instances.minecraft = {
           enable = true;
-          environmentFiles = [ "${easytierConfigDir}/minecraft/.env" ];
+          environmentFiles = [ "${selfLib.easytier.configDir}/minecraft/.env" ];
           settings = {
             hostname = config.networking.hostName;
           };
@@ -104,7 +105,7 @@
 
       stolon.keep.directories = [
         minecraftDataDir
-        easytierConfigDir
+        selfLib.easytier.configDir
       ];
     };
 }

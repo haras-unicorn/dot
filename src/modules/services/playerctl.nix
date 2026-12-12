@@ -13,7 +13,7 @@
       package = config.services.playerctld.package;
     in
     lib.mkIf hardware.sound {
-      dot.commands.play-pause = pkgs.harasPackages.play-pause;
+      dot.commands.play-pause = pkgs.dotPackages.play-pause;
 
       home.packages = [ package ];
 

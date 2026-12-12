@@ -21,7 +21,7 @@
       programs.opencode = {
         enable = true;
 
-        package = pkgs.harasPackages.opencode;
+        package = pkgs.dotPackages.opencode;
 
         enableMcpIntegration = true;
 
