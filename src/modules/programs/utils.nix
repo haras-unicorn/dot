@@ -70,6 +70,7 @@
         pkgs.usbutils
         pkgs.kalker
         pkgs.mpv
+        pkgs.poppler-utils
         (pkgs.rustPlatform.buildRustPackage (
           let
             version = "1.3.0";
