@@ -1,7 +1,8 @@
 {
-  self.homeModules.gum.value =
+  self.homeModules.charm.value =
     {
       lib,
+      pkgs,
       config,
       osConfig,
       ...
@@ -58,6 +59,7 @@
 
       home.packages = [
         config.dot.programs.gum.package
+        pkgs.glow
       ];
     };
 }
