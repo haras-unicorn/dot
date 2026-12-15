@@ -185,7 +185,7 @@
               type = lib.types.package;
               default = unstablePkgs.gum;
               description = ''
-                Gum package used by the gum module and by the scripts that
+                Gum package used by the charm module and by the scripts that
                 call it.
               '';
             };
