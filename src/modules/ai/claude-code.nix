@@ -135,7 +135,7 @@
 
           idleCompaction = true;
           autoCompactEnabled = true;
-          autoCompactWindow = 500000;
+          autoCompactWindow = 400000;
           autoContinueAtUsageLimit = true;
 
           autoMemoryEnabled = true;
