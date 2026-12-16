@@ -150,6 +150,10 @@ when you hit them.
 - **Stay in the project root.** Ask before reading or writing anything in the
   home directory.
 - **Never touch `/tmp`.** It is shared and untrusted.
+- **Work and temp directories inside a project start with `result`.** If you
+  really need one (scratch files, a fake home for a test), name it like
+  `result-scratch`. The human always git-ignores that name because of Nix, so it
+  never ends up in a commit. Delete it when you are done.
 - **Never touch `/nix`.** The store is managed by Nix. That includes commands
   that reference a store path directly; go through the flake instead.
 - **Secrets are off limits.** Do not read or write files like `.env`. If a file
