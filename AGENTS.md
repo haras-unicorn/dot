@@ -20,11 +20,14 @@ directory. Haraspkgs provides the `flake-parts` and `import-tree` plumbing.
       `dot.hardware.disk`, the root wiped on every boot, daily garbage
       collection); it is on for every machine except WSL ones, and each module
       adds what it needs kept to `stolon.keep`
-    - `sandbox/mcps.nix` — the shared `programs.mcp` registry that Claude Code
-      and OpenCode consume, with the sandboxed git, filesystem, nix (with
-      containers through `mcp-nix-podman`), and web MCP servers, and the plan
-      (`mcp-plan` on SQLite) MCP server, which only touches its own database and
-      is not sandboxed
+    - `sandbox/mcps/` — the shared `programs.mcp` registry that Claude Code and
+      OpenCode consume, with the sandboxed git, filesystem, nix (with containers
+      through `mcp-nix-podman`), and web MCP servers (all started through
+      nushell wrappers), and the plan (`mcp-plan` on SQLite) MCP server, which
+      only touches its own database and is not sandboxed; the web wrapper adds
+      the domains that `~/.config/mcp-server-web/config.toml` lists under
+      `projects.<path in home, dashes for slashes>.domains` for the project it
+      starts in, and `mcp-server-web-config <domain>` writes them
     - `ai/` — Claude Code and OpenCode home modules and supporting AI services
       (`corm`, `jan`, `learnharness`, `piper`, `tesseract`, `whisper-cpp`);
       `jan` and `learnharness` run whole inside bwrap through the `jan-bwrap`
@@ -95,7 +98,7 @@ evaluated outside the NixOS and home-manager module system, so they cannot read
 `config`; they take what they need as arguments. A wrapper that depends on one
 module's `config`, a host device, a service unit, or a session stays a local
 binding in that module, like the MCP server sandboxes in
-`modules/sandbox/mcps.nix`.
+`modules/sandbox/mcps/`.
 
 ## Style deviations
 

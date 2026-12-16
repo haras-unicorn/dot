@@ -97,35 +97,39 @@
       # a cwd below the root hides the rest of the repository, and flakes like
       # git+file://<root> fail with "not a git repository". The extra argument
       # binds the whole root read-only
-      nixMcpServerWrapper = pkgs.writeShellApplication {
+      nixMcpServerWrapper = pkgs.harasPackages.writeNushellApplication {
         name = "dot-nix-mcp-server";
         text = ''
-          root="$(pwd -P)"
-          sandbox="${nixSandbox}"
-          MCP_NIX__BWRAP_ARGS="''${sandbox//@ROOT@/$root}"
-          MCP_NIX__NIX_BWRAP_ARGS_EXTRA="--ro-bind $root $root"
-          export MCP_NIX__BWRAP_ARGS MCP_NIX__NIX_BWRAP_ARGS_EXTRA
-          exec ${lib.getExe nixMcpServer} "$@"
+          def --wrapped main [...rest] {
+            let root = $env.PWD | path expand
+            let sandbox = r#'${nixSandbox}'#
+            let server = r#'${lib.getExe nixMcpServer}'#
+            $env.MCP_NIX__BWRAP_ARGS = $sandbox | str replace --all '@ROOT@' $root
+            $env.MCP_NIX__NIX_BWRAP_ARGS_EXTRA = $"--ro-bind ($root) ($root)"
+            exec $server ...$rest
+          }
         '';
       };
 
-      gitMcpServerWrapper = pkgs.writeShellApplication {
+      gitMcpServerWrapper = pkgs.harasPackages.writeNushellApplication {
         name = "dot-git-mcp-server";
-        runtimeInputs = [ gitMcpServerBwrap ];
         text = ''
-          GIT_BASE_DIR="$(pwd -P)"
-          export GIT_BASE_DIR
-          exec ${lib.getExe gitMcpServerBwrap} "$@"
+          def --wrapped main [...rest] {
+            let server = r#'${lib.getExe gitMcpServerBwrap}'#
+            $env.GIT_BASE_DIR = $env.PWD | path expand
+            exec $server ...$rest
+          }
         '';
       };
 
-      filesystemMcpServerWrapper = pkgs.writeShellApplication {
+      filesystemMcpServerWrapper = pkgs.harasPackages.writeNushellApplication {
         name = "dot-filesystem-mcp-server";
-        runtimeInputs = [ filesystemMcpServer ];
         text = ''
-          FS_BASE_DIR="$(pwd -P)"
-          export FS_BASE_DIR
-          exec ${lib.getExe filesystemMcpServer} "$@"
+          def --wrapped main [...rest] {
+            let server = r#'${lib.getExe filesystemMcpServer}'#
+            $env.FS_BASE_DIR = $env.PWD | path expand
+            exec $server ...$rest
+          }
         '';
       };
 
@@ -183,7 +187,8 @@
       # NOTE: nothing is writable (the page cache lives in memory), the network
       # is shared because fetching pages is the whole point, the CA bundle is
       # already visible through the store bind, and the environment is cleared
-      # so no harness secrets leak into it
+      # so no harness secrets leak into it. The allowed domains are added by
+      # the wrapper
       webSandbox = bwrapBase ++ [
         "--share-net"
         "--clearenv"
@@ -196,21 +201,42 @@
         "--setenv"
         "SSL_CERT_FILE"
         "${osConfig.security.pki.caBundle}"
-        "--setenv"
-        "MCP_WEB_ALLOW_DOMAINS"
-        (builtins.concatStringsSep "," webAllowedDomains)
       ];
 
-      webMcpServerWrapper = pkgs.writeShellApplication {
+      # NOTE: the file is outside every sandbox, so the agents cannot read or
+      # change the extra domains of a project. It is written by
+      # mcp-server-web-config
+      webConfigFile = "${config.xdg.configHome}/mcp-server-web/config.toml";
+
+      # NOTE: the wrapper runs outside the sandbox, so it can read the config
+      # and pass the domains of the project it was started in to the server
+      webMcpServerWrapper = pkgs.harasPackages.writeNushellApplication {
         name = "dot-web-mcp-server";
         runtimeInputs = [ pkgs.bubblewrap ];
-        text = ''
-          exec bwrap ${lib.escapeShellArgs webSandbox} \
-            ${lib.getExe webMcpServer} "$@"
-        '';
+        text = pkgs.harasPackages.renderMustacheText {
+          name = "dot-web-mcp-server.nu";
+          text = builtins.readFile ./web.nu;
+          vars = {
+            server = lib.getExe webMcpServer;
+            sandbox = builtins.toJSON webSandbox;
+            domains = builtins.toJSON webAllowedDomains;
+            config = webConfigFile;
+          };
+        };
+      };
+
+      webConfig = pkgs.harasPackages.writeNushellApplication {
+        name = "mcp-server-web-config";
+        text = pkgs.harasPackages.renderMustacheText {
+          name = "mcp-server-web-config.nu";
+          text = builtins.readFile ./web-config.nu;
+          vars.config = webConfigFile;
+        };
       };
     in
     lib.mkIf hardware.editor {
+      home.packages = [ webConfig ];
+
       programs.mcp = {
         enable = true;
 
