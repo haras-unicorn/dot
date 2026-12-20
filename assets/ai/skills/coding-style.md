@@ -95,13 +95,40 @@ the language and keep the rest as close to this as it allows.
 
 Split code along clean seams, up to a reasonable size.
 
-Ideally every file, module, struct, class and function does one thing and is
-focused on just that. A seam is clean when little state is shared across it, or
-when the shared state can be encapsulated in a way that is clean, readable and
-understandable. Everything else in this section follows from that.
+Ideally every repository, package, file, module, struct, class and function does
+one thing and is focused on just that. A seam is clean when little state is
+shared across it, or when the shared state can be encapsulated in a way that is
+clean, readable and understandable. Everything else in this section follows from
+that.
 
 This is an ideal. It is not always practical or attainable, and there are
 exceptions, but it is the default.
+
+### Repositories
+
+A repository is one project with one clear boundary, one you can say in a
+sentence: "my PC configuration", "this library and the tools around it", "the
+package set". The packages that serve that boundary live together.
+
+A clearer sign is configuration. A repository comes with its own dev shells,
+configs, readme, license, docs and structure. If a part needs different ones
+(another language, another license, another dev shell, another layout), it is a
+candidate for a separate repository.
+
+There is no exact line. The boundary is the general rule, and the configuration
+is the clearer test.
+
+### Packages
+
+One package is one artifact set: a binary, a library, a wasm bundle and so on.
+Think of a package as a function from build inputs (feature flags and rules on
+how to build) to an artifact set.
+
+In some languages one package ships several artifacts. A Rust crate can have a
+library and many binaries. This still holds, because all of them are built the
+same way, with the same feature flags and rules. If a part needs different build
+flags, or has to compile into a different format (a wasm bundle, a js bundle),
+it becomes its own package.
 
 ### Files and modules
 
@@ -129,18 +156,6 @@ flow. That is not a seam.
 - A struct or class models one thing. It is not a bag that carries the state of
   one flow from one function to another, and a huge one made for that is a sign
   that those functions should be one.
-
-### Packages
-
-One package is one artifact set: a binary, a library, a wasm bundle and so on.
-Think of a package as a function from build inputs (feature flags and rules on
-how to build) to an artifact set.
-
-In some languages one package ships several artifacts. A Rust crate can have a
-library and many binaries. This still holds, because all of them are built the
-same way, with the same feature flags and rules. If a part needs different build
-flags, or has to compile into a different format (a wasm bundle, a js bundle),
-it becomes its own package.
 
 ## Priorities
 
