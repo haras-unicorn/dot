@@ -130,6 +130,18 @@ flow. That is not a seam.
   one flow from one function to another, and a huge one made for that is a sign
   that those functions should be one.
 
+### Packages
+
+One package is one artifact set: a binary, a library, a wasm bundle and so on.
+Think of a package as a function from build inputs (feature flags and rules on
+how to build) to an artifact set.
+
+In some languages one package ships several artifacts. A Rust crate can have a
+library and many binaries. This still holds, because all of them are built the
+same way, with the same feature flags and rules. If a part needs different build
+flags, or has to compile into a different format (a wasm bundle, a js bundle),
+it becomes its own package.
+
 ## Priorities
 
 A hard order: safety, then performance, then features.
