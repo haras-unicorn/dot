@@ -97,6 +97,12 @@
       # a cwd below the root hides the rest of the repository, and flakes like
       # git+file://<root> fail with "not a git repository". The extra argument
       # binds the whole root read-only
+      #
+      # NOTE: the podman service of the server does not clear its environment,
+      # and podman prefers XDG_CONFIG_HOME of the harness over the HOME the
+      # service sets. It cannot see that folder, so it finds no policy.json and
+      # cannot load images. The variable is dropped here until mcp-nix clears
+      # the environment of its service itself (issue 173)
       nixMcpServerWrapper = pkgs.harasPackages.writeNushellApplication {
         name = "dot-nix-mcp-server";
         text = ''
@@ -106,6 +112,7 @@
             let server = r#'${lib.getExe nixMcpServer}'#
             $env.MCP_NIX__BWRAP_ARGS = $sandbox | str replace --all '@ROOT@' $root
             $env.MCP_NIX__NIX_BWRAP_ARGS_EXTRA = $"--ro-bind ($root) ($root)"
+            hide-env --ignore-errors XDG_CONFIG_HOME
             exec $server ...$rest
           }
         '';
