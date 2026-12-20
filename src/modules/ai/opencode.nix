@@ -6,12 +6,36 @@
       pkgs,
       lib,
       osConfig,
+      config,
       ...
     }:
     let
       hardware = osConfig.dot.hardware;
 
       theme = "stylix";
+
+      # NOTE: the tools of an MCP server are named after it, like `git_git_push`
+      deniedTools =
+        agent:
+        lib.genAttrs (builtins.map (server: "${server}_*") (
+          selfLib.ai.deniedMcpServers (builtins.attrNames config.programs.mcp.servers) agent
+        )) (_: false);
+
+      agentFile =
+        agent:
+        builtins.concatStringsSep "\n" (
+          [
+            "---"
+            "description: ${builtins.toJSON agent.description}"
+            "mode: primary"
+          ]
+          ++ lib.optional (deniedTools agent != { }) "tools: ${builtins.toJSON (deniedTools agent)}"
+          ++ [
+            "---"
+            ""
+            agent.prompt
+          ]
+        );
     in
     lib.mkIf hardware.editor {
       home.sessionVariables = {
@@ -26,6 +50,8 @@
         enableMcpIntegration = true;
 
         skills = selfLib.ai.skills;
+
+        agents = builtins.mapAttrs (_: agentFile) selfLib.ai.agents;
 
         tui = {
           theme = theme;
@@ -77,7 +103,7 @@
           };
         };
 
-        context = selfLib.ai.agents;
+        context = selfLib.ai.context;
 
         themes.${theme}.theme.background = lib.mkForce "none";
       };
