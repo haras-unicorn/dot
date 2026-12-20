@@ -91,6 +91,72 @@ A reader who stops early has still read the important part. Where the language
 forces another order, like declarations that must come before their use, follow
 the language and keep the rest as close to this as it allows.
 
+## Splitting code
+
+Split code along clean seams, up to a reasonable size.
+
+Ideally every repository, package, file, module, struct, class and function does
+one thing and is focused on just that. A seam is clean when little state is
+shared across it, or when the shared state can be encapsulated in a way that is
+clean, readable and understandable. Everything else in this section follows from
+that.
+
+This is an ideal. It is not always practical or attainable, and there are
+exceptions, but it is the default.
+
+### Repositories
+
+A repository is one project with one clear boundary, one you can say in a
+sentence: "my PC configuration", "this library and the tools around it", "the
+package set". The packages that serve that boundary live together.
+
+A clearer sign is configuration. A repository comes with its own dev shells,
+configs, readme, license, docs and structure. If a part needs different ones
+(another language, another license, another dev shell, another layout), it is a
+candidate for a separate repository.
+
+There is no exact line. The boundary is the general rule, and the configuration
+is the clearer test.
+
+### Packages
+
+One package is one artifact set: a binary, a library, a wasm bundle and so on.
+Think of a package as a function from build inputs (feature flags and rules on
+how to build) to an artifact set.
+
+In some languages one package ships several artifacts. A Rust crate can have a
+library and many binaries. This still holds, because all of them are built the
+same way, with the same feature flags and rules. If a part needs different build
+flags, or has to compile into a different format (a wasm bundle, a js bundle),
+it becomes its own package.
+
+### Files and modules
+
+A file or module is named after what its members are about, and the name says it
+clearly. No `utils.rs` or `api.rs` that ends up as a dumping ground for
+functions that had nowhere else to go. If a name needs "and", "misc" or "common"
+to cover what is inside, it is more than one file.
+
+A file stays small. The soft limit is 500 lines: past it, look for the split
+that has a good name. The hard limit is 1000 lines: past it, split, no
+exceptions.
+
+### Functions, structs and classes
+
+The same rule, at a smaller scale. Split where little state is shared, or where
+the state can be encapsulated cleanly. Do not split where a lot of state is
+shared: the extracted piece needs a big struct (or a long list of arguments) to
+get that state in, and another one to get the results out. Then half of the code
+is filling in forms, and the reader has to jump between two places to follow one
+flow. That is not a seam.
+
+- A big function is fine when there is no clean seam in it. I would rather read
+  one big function than two or three where half the code is form filling.
+- A function used once, without a clean seam, stays inline.
+- A struct or class models one thing. It is not a bag that carries the state of
+  one flow from one function to another, and a huge one made for that is a sign
+  that those functions should be one.
+
 ## Priorities
 
 A hard order: safety, then performance, then features.
