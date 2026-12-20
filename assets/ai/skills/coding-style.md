@@ -91,6 +91,35 @@ A reader who stops early has still read the important part. Where the language
 forces another order, like declarations that must come before their use, follow
 the language and keep the rest as close to this as it allows.
 
+## Size and shape
+
+### Files and modules
+
+A file or module is named after what its members are about, and the name says it
+clearly. No `utils.rs` or `api.rs` that ends up as a dumping ground for
+functions that had nowhere else to go. If a name needs "and", "misc" or "common"
+to cover what is inside, it is more than one file.
+
+A file stays small. The soft limit is 500 lines: past it, look for the split
+that has a good name. The hard limit is 1000 lines: past it, split, no
+exceptions.
+
+### Functions and structs
+
+Do not extract a function from another one when the two share a lot of state.
+The extracted function needs a big struct (or a long list of arguments) to get
+that state in, and another one to get the results out. Then half of the code is
+filling in forms, and the reader has to jump between two places to follow one
+flow.
+
+- A big function is fine when it cannot be helped. I would rather read one big
+  function than two or three where half the code is form filling.
+- Extract along a clean seam: few inputs, one clear result, and a name that says
+  what it does. A function used once that does not have that stays inline.
+- A struct models something. It is not a bag to carry the state of one flow from
+  one function to another. A huge struct made for that is a sign that the
+  functions should be one.
+
 ## Priorities
 
 A hard order: safety, then performance, then features.
