@@ -91,7 +91,17 @@ A reader who stops early has still read the important part. Where the language
 forces another order, like declarations that must come before their use, follow
 the language and keep the rest as close to this as it allows.
 
-## Size and shape
+## Splitting code
+
+Split code along clean seams, up to a reasonable size.
+
+Ideally every file, module, struct, class and function does one thing and is
+focused on just that. A seam is clean when little state is shared across it, or
+when the shared state can be encapsulated in a way that is clean, readable and
+understandable. Everything else in this section follows from that.
+
+This is an ideal. It is not always practical or attainable, and there are
+exceptions, but it is the default.
 
 ### Files and modules
 
@@ -104,21 +114,21 @@ A file stays small. The soft limit is 500 lines: past it, look for the split
 that has a good name. The hard limit is 1000 lines: past it, split, no
 exceptions.
 
-### Functions and structs
+### Functions, structs and classes
 
-Do not extract a function from another one when the two share a lot of state.
-The extracted function needs a big struct (or a long list of arguments) to get
-that state in, and another one to get the results out. Then half of the code is
-filling in forms, and the reader has to jump between two places to follow one
-flow.
+The same rule, at a smaller scale. Split where little state is shared, or where
+the state can be encapsulated cleanly. Do not split where a lot of state is
+shared: the extracted piece needs a big struct (or a long list of arguments) to
+get that state in, and another one to get the results out. Then half of the code
+is filling in forms, and the reader has to jump between two places to follow one
+flow. That is not a seam.
 
-- A big function is fine when it cannot be helped. I would rather read one big
-  function than two or three where half the code is form filling.
-- Extract along a clean seam: few inputs, one clear result, and a name that says
-  what it does. A function used once that does not have that stays inline.
-- A struct models something. It is not a bag to carry the state of one flow from
-  one function to another. A huge struct made for that is a sign that the
-  functions should be one.
+- A big function is fine when there is no clean seam in it. I would rather read
+  one big function than two or three where half the code is form filling.
+- A function used once, without a clean seam, stays inline.
+- A struct or class models one thing. It is not a bag that carries the state of
+  one flow from one function to another, and a huge one made for that is a sign
+  that those functions should be one.
 
 ## Priorities
 
