@@ -44,15 +44,62 @@
           notify-send --app-name "Claude Code" --icon ${self}/assets/icons/claude-code.svg "$project" "$message"
         '';
       };
+
+      agentsWithBase = base: lib.filterAttrs (_: agent: agent.base == base) selfLib.ai.agents;
+
+      deniedTools =
+        agent:
+        builtins.map (server: "${mcpToolPrefix}${server}__*") (
+          selfLib.ai.deniedMcpServers (builtins.attrNames config.programs.mcp.servers) agent
+        );
+
+      # NOTE: an agent file replaces the default system prompt of Claude Code,
+      # so only the agents that drop it are agent files (`claude --agent`). The
+      # ones that keep it are launchers that append their prompt instead
+      agentFile =
+        agent:
+        builtins.concatStringsSep "\n" (
+          [
+            "---"
+            "name: ${agent.name}"
+            "description: ${builtins.toJSON agent.description}"
+          ]
+          ++ lib.optional (deniedTools agent != [ ]) "disallowedTools: ${builtins.toJSON (deniedTools agent)}"
+          ++ [
+            "---"
+            ""
+            agent.prompt
+          ]
+        );
+
+      agentLauncher =
+        agent:
+        pkgs.writeShellApplication {
+          name = "claude-${agent.name}";
+          text = ''
+            exec ${
+              lib.escapeShellArgs (
+                [ (lib.getExe config.programs.claude-code.finalPackage) ]
+                ++ lib.optionals (deniedTools agent != [ ]) ([ "--disallowedTools" ] ++ deniedTools agent)
+                ++ [
+                  "--append-system-prompt-file"
+                  "${pkgs.writeText "claude-${agent.name}-prompt.md" agent.prompt}"
+                ]
+              )
+            } "$@"
+          '';
+        };
     in
     lib.mkIf hardware.editor {
+      home.packages = builtins.map agentLauncher (builtins.attrValues (agentsWithBase "keep"));
+
       programs.claude-code = {
         enable = true;
 
         package = unstablePkgs.claude-code;
 
         context = ''
-          ${selfLib.ai.agents}
+          ${selfLib.ai.context}
           ## Claude Code
 
           Extra notes for Claude Code on top of everything above.
@@ -79,6 +126,8 @@
         enableMcpIntegration = true;
 
         skills = selfLib.ai.skills;
+
+        agents = builtins.mapAttrs (_: agentFile) (agentsWithBase "drop");
 
         settings = {
           hooks.Notification = [

@@ -1,11 +1,7 @@
----
-name: learning-project
-description:
-  Use when a project is a learning project, an educational project, or "for
-  learning": I write the code myself to learn. Also use when the project
-  AGENTS.md is marked `learning: true`. Sets what you may and may not write, and
-  how to teach.
----
++++
+description = "Learning project: I write the code myself, you teach and review"
+base = "keep"
++++
 
 # Learning project
 

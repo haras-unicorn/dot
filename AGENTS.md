@@ -42,9 +42,13 @@ directory. Haraspkgs provides the `flake-parts` and `import-tree` plumbing.
   - `resurrected/` — where `dev resurrect` puts a deleted module; it only exists
     while one is being brought back
   - `lib/` — `self.lib` helpers shared across the flake; `self.lib.ai` loads the
-    global agent instructions and skills from `assets/ai/` for the Claude Code
-    and OpenCode modules, and the sizes and border colors niri and Umbriel share
-    are in `self.lib.compositor`
+    global agent instructions, skills and agents from `assets/ai/` for the
+    Claude Code and OpenCode modules (an agent is one markdown file in
+    `assets/ai/agents/`, with TOML front matter for its description, whether it
+    keeps or drops the default prompt of the harness, and optionally the MCP
+    servers it may use; Claude Code gets a `claude-<name>` launcher for the ones
+    that keep the default prompt, OpenCode an agent file for each), and the
+    sizes and border colors niri and Umbriel share are in `self.lib.compositor`
   - `overlays/` — standalone packages, general wrappers, and overlays; each
     registers `self.overlays.overlays.<name>.value = final: prev: { … }` and is
     available as `pkgs.dotPackages.<name>` (namespace from `namespace.nix`)
@@ -59,7 +63,7 @@ directory. Haraspkgs provides the `flake-parts` and `import-tree` plumbing.
     repository files (see below); `resurrect.nu` is the script behind
     `dev resurrect`
 - `assets/` — static files referenced by modules (hardware reports, wallpapers,
-  presets, and the global `AGENTS.md` and skill files under `ai/`; every
+  presets, and the global `AGENTS.md`, skill and agent files under `ai/`; every
   markdown file in `ai/skills/` is a skill named after the file)
 - `.github/workflows/` — generated mirror for `check`; CI runs `nix flake check`
   on pull requests
