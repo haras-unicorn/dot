@@ -29,7 +29,6 @@
       config,
       lib,
       pkgs,
-      unstablePkgs,
       ...
     }:
     let
@@ -72,7 +71,7 @@
 
       services.minecraft-server = {
         enable = true;
-        package = unstablePkgs.minecraftServers.vanilla-26-3;
+        package = pkgs.minecraftServers.vanilla-26-3;
         eula = true;
         dataDir = minecraftDataDir;
         declarative = true;

@@ -62,7 +62,7 @@
     };
 
   self.homeModules.programs.value =
-    { lib, unstablePkgs, ... }:
+    { lib, pkgs, ... }:
     {
       options.dot = {
         programs = {
@@ -183,7 +183,7 @@
           gum = {
             package = lib.mkOption {
               type = lib.types.package;
-              default = unstablePkgs.gum;
+              default = pkgs.gum;
               description = ''
                 Gum package used by the charm module and by the scripts that
                 call it.
