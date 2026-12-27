@@ -3,10 +3,9 @@
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
-    nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
 
     haraspkgs.url = "github:haras-unicorn/haraspkgs/v2.0.0";
-    haraspkgs.inputs.nixpkgs.follows = "nixpkgs-unstable";
+    haraspkgs.inputs.nixpkgs.follows = "nixpkgs";
 
     nixos-facter-detection-modules.url = "github:haras-unicorn/nixos-facter-detection-modules/refs/tags/v1.1.4";
     nixos-facter-detection-modules.inputs.nixpkgs.follows = "nixpkgs";
