@@ -11,7 +11,6 @@ in
       config,
       lib,
       pkgs,
-      unstablePkgs,
       ...
     }:
     let
@@ -55,7 +54,7 @@ in
           embedding = {
             enable = true;
             # NOTE: the one in corm is outdated for the flags it sets
-            kind.llama-cpp.package = unstablePkgs.llama-cpp;
+            kind.llama-cpp.package = pkgs.llama-cpp;
           };
 
           remote-provider = {

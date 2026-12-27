@@ -17,7 +17,6 @@
       config,
       lib,
       pkgs,
-      unstablePkgs,
       osConfig,
       ...
     }:
@@ -93,10 +92,10 @@
         };
       };
 
-      # NOTE: haraspkgs builds the sandbox of Jan around the package of its
-      # pkgs, and the unstable one is the version wanted here
+      # NOTE: haraspkgs builds the sandbox of Jan around the package of its own
+      # pkgs, and the one of this pkgs is the version wanted here
       sandboxedJan = pkgs.harasPackages.jan-bwrap.override {
-        jan = unstablePkgs.jan;
+        jan = pkgs.jan;
       };
 
       # NOTE: Jan rewrites its MCP config and settings from the UI, so this

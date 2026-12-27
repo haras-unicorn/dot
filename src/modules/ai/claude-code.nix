@@ -6,7 +6,6 @@
   self.homeModules.claude-code.value =
     {
       pkgs,
-      unstablePkgs,
       lib,
       osConfig,
       config,
@@ -15,7 +14,7 @@
     let
       hardware = osConfig.dot.hardware;
 
-      defaultModel = "claude-sonnet-5-5";
+      defaultModel = "claude-sonnet-5-6";
       fastModel = "claude-haiku-5-5";
 
       # NOTE: home-manager registers the MCP servers as a Claude Code plugin,
@@ -23,10 +22,56 @@
       mcpToolPrefix = "mcp__plugin_hm_";
 
       models = [
-        "claude-opus-5-5"
+        "claude-opus-5-6"
         defaultModel
         fastModel
       ];
+
+      autoAllowedTools = [
+        "Agent"
+        "AskUserQuestion"
+        "ListMcpResourcesTool"
+        "McpTaskCheck"
+        "PushNotification"
+        "ReadMcpResourceDirTool"
+        "ReadMcpResourceTool"
+        "ToolSearch"
+        "WebSearch"
+      ];
+
+      builtinTools = autoAllowedTools ++ [
+        "Read"
+        "Skill"
+      ];
+
+      # NOTE: a deny list lets every new built-in tool through until someone
+      # names it, so only these built-ins exist at all. The flag does not touch
+      # MCP tools, and there is no setting for it. Some subcommands do not run
+      # with a flag in front of them, so they go without
+      claudeCommand = pkgs.harasPackages.writeNushellApplication {
+        name = "claude";
+        runtimeInputs = [ ];
+        text = ''
+          def --wrapped main [...rest] {
+            let claude = r#'${lib.getExe pkgs.dotPackages.claude-code}'#
+            let tools = r#'${builtins.concatStringsSep "," builtinTools}'#
+            let refusing = [ remote-control rc daemon ]
+
+            if ($rest | take 1 | any {|first| $first in $refusing }) {
+              exec $claude ...$rest
+            } else {
+              exec $claude $"--tools=($tools)" ...$rest
+            }
+          }
+        '';
+      };
+
+      # NOTE: home-manager reads the version of the package, and it wraps one
+      # without a version in flags that stop `claude remote-control`
+      claudeCode = pkgs.symlinkJoin {
+        inherit (pkgs.dotPackages.claude-code) pname version meta;
+        paths = [ claudeCommand ];
+      };
 
       # NOTE: the built-in terminal notification does not say which session it
       # came from, so this one is titled with the project folder instead
@@ -96,7 +141,7 @@
       programs.claude-code = {
         enable = true;
 
-        package = unstablePkgs.claude-code;
+        package = claudeCode;
 
         context = ''
           ${selfLib.ai.context}
@@ -104,23 +149,16 @@
 
           Extra notes for Claude Code on top of everything above.
 
-          - **Use the MCP servers, not the denied built-in tools.** Built-in tools
-            like `Read`, `Edit`, `Write`, `Glob`, `Grep` and `Bash` are denied by
-            the harness. The one exception is `Read` on `AGENTS.md`, which exists
-            only so this file can be loaded. I know it is sitting in your tool
-            list and that this file is already in your context, but reaching for
-            it just gets a denial and wastes a turn. Use the `filesystem` MCP for
-            files, `git` for repository work, and `nix` for commands.
+          - **Use the MCP servers for work.** The built-in `Read` is denied for
+            everything but `AGENTS.md`, which exists only so this file can be
+            loaded. I know it is sitting in your tool list and that this file is
+            already in your context, but reaching for it just gets a denial and
+            wastes a turn. Use the `filesystem` MCP for files, `git` for
+            repository work, and `nix` for commands.
           - **MCP tool schemas can be deferred.** If an MCP tool is listed by name
             but has no schema, load it with `ToolSearch` before calling it.
-          - **Use the `web` MCP's `web_fetch` when you need a page verbatim.** The
-            built-in `WebFetch` runs the page through a small model that
-            summarizes and may refuse to quote it. `web_fetch` returns the page
-            itself, as markdown or as an image, so use it whenever the exact
-            text matters. Long pages come back in slices: keep calling with the
-            returned `next_offset` (and the same `mode`) until it is gone. Use
-            `mode: full` when the readable extraction might drop something you
-            need.
+          - **The `web` MCP only reaches allowed domains.** When it refuses one,
+            ask the human to allow it.
         '';
 
         enableMcpIntegration = true;
@@ -152,6 +190,7 @@
           feedbackSurveyRate = 0;
           includeGitInstructions = false;
           inputNeededNotifEnabled = true;
+          agentPushNotifEnabled = true;
           preferredNotifChannel = "notifications_disabled";
           promptSuggestionEnabled = false;
           respectGitignore = true;
@@ -195,6 +234,7 @@
             mode = "hold";
           };
 
+          disableClaudeAiConnectors = true;
           strictPluginOnlyCustomization = true;
           strictKnownMarketplaces = [ ];
 
@@ -206,21 +246,17 @@
             blockReadsOutsideWorkingDirectories = true;
             disableBypassPermissionsMode = "disable";
 
-            allow = [
-              "Agent"
-              "AskUserQuestion"
-              "ToolSearch"
-              "WebSearch"
-              "WebFetch"
-              "ReadMcpResourceTool"
-              "ListMcpResourcesTool"
-              "TaskCreate"
-              "TaskGet"
-              "TaskList"
-              "TaskUpdate"
-              "WaitForMcpServers"
-            ]
-            ++ builtins.map (mcp: "${mcpToolPrefix}${mcp}__*") (builtins.attrNames config.programs.mcp.servers);
+            allow =
+              autoAllowedTools
+              ++ [
+                # NOTE: these do not come from `programs.mcp`. They read the
+                # Claude docs, draw charts in the terminal, and read my cloud
+                # sessions
+                "mcp__plugin_claude-platform_docs__*"
+                "mcp__easel__*"
+                "mcp__claude-code-remote__list_events"
+              ]
+              ++ builtins.map (mcp: "${mcpToolPrefix}${mcp}__*") (builtins.attrNames config.programs.mcp.servers);
 
             deny = [
               # NOTE: only `web_fetch` is wanted from the web MCP, searching
@@ -259,7 +295,7 @@
               "TodoWrite"
               "Workflow"
               "Write"
-              "PushNotification"
+              "WebFetch"
             ];
           };
         };
