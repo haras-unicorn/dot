@@ -15,7 +15,7 @@
       hardware = osConfig.dot.hardware;
 
       defaultModel = "claude-sonnet-5-6";
-      fastModel = "claude-haiku-5-6";
+      fastModel = "claude-haiku-5-5";
 
       # NOTE: home-manager registers the MCP servers as a Claude Code plugin,
       # and the plugin name is part of every tool name
