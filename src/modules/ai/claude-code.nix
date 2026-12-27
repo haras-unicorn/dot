@@ -14,15 +14,15 @@
     let
       hardware = osConfig.dot.hardware;
 
-      defaultModel = "claude-sonnet-5-5";
-      fastModel = "claude-haiku-5-5";
+      defaultModel = "claude-sonnet-5-6";
+      fastModel = "claude-haiku-5-6";
 
       # NOTE: home-manager registers the MCP servers as a Claude Code plugin,
       # and the plugin name is part of every tool name
       mcpToolPrefix = "mcp__plugin_hm_";
 
       models = [
-        "claude-opus-5-5"
+        "claude-opus-5-6"
         defaultModel
         fastModel
       ];
@@ -95,7 +95,7 @@
       programs.claude-code = {
         enable = true;
 
-        package = pkgs.claude-code;
+        package = pkgs.dotPackages.claude-code;
 
         context = ''
           ${selfLib.ai.context}
