@@ -32,6 +32,7 @@
         "AskUserQuestion"
         "ListMcpResourcesTool"
         "McpTaskCheck"
+        "PushNotification"
         "ReadMcpResourceDirTool"
         "ReadMcpResourceTool"
         "ToolSearch"
@@ -45,15 +46,31 @@
 
       # NOTE: a deny list lets every new built-in tool through until someone
       # names it, so only these built-ins exist at all. The flag does not touch
-      # MCP tools, and there is no setting for it
+      # MCP tools, and there is no setting for it. Some subcommands do not run
+      # with a flag in front of them, so they go without
+      claudeCommand = pkgs.harasPackages.writeNushellApplication {
+        name = "claude";
+        runtimeInputs = [ ];
+        text = ''
+          def --wrapped main [...rest] {
+            let claude = r#'${lib.getExe pkgs.dotPackages.claude-code}'#
+            let tools = r#'${builtins.concatStringsSep "," builtinTools}'#
+            let untooled = [ remote-control rc daemon ]
+
+            if ($rest | take 1 | any {|first| $first in $untooled }) {
+              exec $claude ...$rest
+            } else {
+              exec $claude $"--tools=($tools)" ...$rest
+            }
+          }
+        '';
+      };
+
+      # NOTE: home-manager reads the version of the package, and it wraps one
+      # without a version in flags that stop `claude remote-control`
       claudeCode = pkgs.symlinkJoin {
         inherit (pkgs.dotPackages.claude-code) pname version meta;
-        paths = [ pkgs.dotPackages.claude-code ];
-        nativeBuildInputs = [ pkgs.makeWrapper ];
-        postBuild = ''
-          wrapProgram $out/bin/claude \
-            --add-flags "--tools=${builtins.concatStringsSep "," builtinTools}"
-        '';
+        paths = [ claudeCommand ];
       };
 
       # NOTE: the built-in terminal notification does not say which session it
@@ -173,6 +190,7 @@
           feedbackSurveyRate = 0;
           includeGitInstructions = false;
           inputNeededNotifEnabled = true;
+          agentPushNotifEnabled = true;
           preferredNotifChannel = "notifications_disabled";
           promptSuggestionEnabled = false;
           respectGitignore = true;
@@ -231,10 +249,12 @@
             allow =
               autoAllowedTools
               ++ [
-                # NOTE: these two come from plugins and not from `programs.mcp`,
-                # one reads the Claude docs and one draws charts in the terminal
+                # NOTE: these do not come from `programs.mcp`. They read the
+                # Claude docs, draw charts in the terminal, and read my cloud
+                # sessions
                 "mcp__plugin_claude-platform_docs__*"
                 "mcp__easel__*"
+                "mcp__claude-code-remote__list_events"
               ]
               ++ builtins.map (mcp: "${mcpToolPrefix}${mcp}__*") (builtins.attrNames config.programs.mcp.servers);
 
@@ -275,9 +295,7 @@
               "TodoWrite"
               "Workflow"
               "Write"
-              "PushNotification"
               "WebFetch"
-              "mcp__claude-code-remote__*"
             ];
           };
         };
