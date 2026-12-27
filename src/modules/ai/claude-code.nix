@@ -55,9 +55,9 @@
           def --wrapped main [...rest] {
             let claude = r#'${lib.getExe pkgs.dotPackages.claude-code}'#
             let tools = r#'${builtins.concatStringsSep "," builtinTools}'#
-            let untooled = [ remote-control rc daemon ]
+            let refusing = [ remote-control rc daemon ]
 
-            if ($rest | take 1 | any {|first| $first in $untooled }) {
+            if ($rest | take 1 | any {|first| $first in $refusing }) {
               exec $claude ...$rest
             } else {
               exec $claude $"--tools=($tools)" ...$rest
