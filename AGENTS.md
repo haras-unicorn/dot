@@ -59,6 +59,10 @@ directory. Haraspkgs provides the `flake-parts` and `import-tree` plumbing.
       `self.lib.<system>.overlays.other.installer` and not in the packages of
       the flake, because the offline images build their machines while the flake
       is evaluated
+    - `claude-code/` — overrides `claude-code` with the release manifest in
+      `manifest.zst.json`, because nixpkgs lags behind the releases; replacing
+      that file with the one from
+      `downloads.claude.ai/claude-code-releases/<version>/` moves to a release
   - `dev/` — `default.nix` configures the haraspkgs dev shell and generates
     repository files (see below); `resurrect.nu` is the script behind
     `dev resurrect`

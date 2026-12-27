@@ -6,7 +6,6 @@
   self.homeModules.claude-code.value =
     {
       pkgs,
-      unstablePkgs,
       lib,
       osConfig,
       config,
@@ -96,7 +95,7 @@
       programs.claude-code = {
         enable = true;
 
-        package = unstablePkgs.claude-code;
+        package = pkgs.claude-code;
 
         context = ''
           ${selfLib.ai.context}
