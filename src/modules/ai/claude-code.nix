@@ -132,22 +132,16 @@
 
           Extra notes for Claude Code on top of everything above.
 
-          - **Use the MCP servers, not the denied built-in tools.** Built-in tools
-            like `Read`, `Edit`, `Write`, `Glob`, `Grep` and `Bash` are denied by
-            the harness. The one exception is `Read` on `AGENTS.md`, which exists
-            only so this file can be loaded. I know it is sitting in your tool
-            list and that this file is already in your context, but reaching for
-            it just gets a denial and wastes a turn. Use the `filesystem` MCP for
-            files, `git` for repository work, and `nix` for commands.
+          - **Use the MCP servers for work.** The built-in `Read` is denied for
+            everything but `AGENTS.md`, which exists only so this file can be
+            loaded. I know it is sitting in your tool list and that this file is
+            already in your context, but reaching for it just gets a denial and
+            wastes a turn. Use the `filesystem` MCP for files, `git` for
+            repository work, and `nix` for commands.
           - **MCP tool schemas can be deferred.** If an MCP tool is listed by name
             but has no schema, load it with `ToolSearch` before calling it.
-          - **Read web pages with the `web` MCP's `web_fetch`.** There is no
-            built-in `WebFetch`. `web_fetch` returns the page itself, as markdown
-            or as an image. Long pages come back in slices: keep calling with the
-            returned `next_offset` (and the same `mode`) until it is gone. Use
-            `mode: full` when the readable extraction might drop something you
-            need. It only reaches allowed domains, so ask the human to allow one
-            that is refused.
+          - **The `web` MCP only reaches allowed domains.** When it refuses one,
+            ask the human to allow it.
         '';
 
         enableMcpIntegration = true;
