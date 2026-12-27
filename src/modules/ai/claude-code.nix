@@ -27,6 +27,35 @@
         fastModel
       ];
 
+      autoAllowedTools = [
+        "Agent"
+        "AskUserQuestion"
+        "ListMcpResourcesTool"
+        "McpTaskCheck"
+        "ReadMcpResourceDirTool"
+        "ReadMcpResourceTool"
+        "ToolSearch"
+        "WebSearch"
+      ];
+
+      builtinTools = autoAllowedTools ++ [
+        "Read"
+        "Skill"
+      ];
+
+      # NOTE: a deny list lets every new built-in tool through until someone
+      # names it, so only these built-ins exist at all. The flag does not touch
+      # MCP tools, and there is no setting for it
+      claudeCode = pkgs.symlinkJoin {
+        inherit (pkgs.dotPackages.claude-code) pname version meta;
+        paths = [ pkgs.dotPackages.claude-code ];
+        nativeBuildInputs = [ pkgs.makeWrapper ];
+        postBuild = ''
+          wrapProgram $out/bin/claude \
+            --add-flags "--tools=${builtins.concatStringsSep "," builtinTools}"
+        '';
+      };
+
       # NOTE: the built-in terminal notification does not say which session it
       # came from, so this one is titled with the project folder instead
       notify = pkgs.writeShellApplication {
@@ -95,7 +124,7 @@
       programs.claude-code = {
         enable = true;
 
-        package = pkgs.dotPackages.claude-code;
+        package = claudeCode;
 
         context = ''
           ${selfLib.ai.context}
@@ -112,14 +141,13 @@
             files, `git` for repository work, and `nix` for commands.
           - **MCP tool schemas can be deferred.** If an MCP tool is listed by name
             but has no schema, load it with `ToolSearch` before calling it.
-          - **Use the `web` MCP's `web_fetch` when you need a page verbatim.** The
-            built-in `WebFetch` runs the page through a small model that
-            summarizes and may refuse to quote it. `web_fetch` returns the page
-            itself, as markdown or as an image, so use it whenever the exact
-            text matters. Long pages come back in slices: keep calling with the
+          - **Read web pages with the `web` MCP's `web_fetch`.** There is no
+            built-in `WebFetch`. `web_fetch` returns the page itself, as markdown
+            or as an image. Long pages come back in slices: keep calling with the
             returned `next_offset` (and the same `mode`) until it is gone. Use
             `mode: full` when the readable extraction might drop something you
-            need.
+            need. It only reaches allowed domains, so ask the human to allow one
+            that is refused.
         '';
 
         enableMcpIntegration = true;
@@ -194,6 +222,7 @@
             mode = "hold";
           };
 
+          disableClaudeAiConnectors = true;
           strictPluginOnlyCustomization = true;
           strictKnownMarketplaces = [ ];
 
@@ -205,21 +234,15 @@
             blockReadsOutsideWorkingDirectories = true;
             disableBypassPermissionsMode = "disable";
 
-            allow = [
-              "Agent"
-              "AskUserQuestion"
-              "ToolSearch"
-              "WebSearch"
-              "WebFetch"
-              "ReadMcpResourceTool"
-              "ListMcpResourcesTool"
-              "TaskCreate"
-              "TaskGet"
-              "TaskList"
-              "TaskUpdate"
-              "WaitForMcpServers"
-            ]
-            ++ builtins.map (mcp: "${mcpToolPrefix}${mcp}__*") (builtins.attrNames config.programs.mcp.servers);
+            allow =
+              autoAllowedTools
+              ++ [
+                # NOTE: these two come from plugins and not from `programs.mcp`,
+                # one reads the Claude docs and one draws charts in the terminal
+                "mcp__plugin_claude-platform_docs__*"
+                "mcp__easel__*"
+              ]
+              ++ builtins.map (mcp: "${mcpToolPrefix}${mcp}__*") (builtins.attrNames config.programs.mcp.servers);
 
             deny = [
               # NOTE: only `web_fetch` is wanted from the web MCP, searching
@@ -259,6 +282,8 @@
               "Workflow"
               "Write"
               "PushNotification"
+              "WebFetch"
+              "mcp__claude-code-remote__*"
             ];
           };
         };
