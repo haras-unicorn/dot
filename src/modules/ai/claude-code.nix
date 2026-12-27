@@ -90,17 +90,17 @@
         '';
       };
 
-      agentsWithBase = base: lib.filterAttrs (_: agent: agent.base == base) selfLib.ai.agents;
+      claudeExe = lib.getExe config.programs.claude-code.finalPackage;
 
       deniedTools =
         agent:
         builtins.map (server: "${mcpToolPrefix}${server}__*") (
-          selfLib.ai.deniedMcpServers (builtins.attrNames config.programs.mcp.servers) agent
+          selfLib.ai.deniedMcpServers (builtins.attrNames config.dot.ai.mcps) agent
         );
 
       # NOTE: an agent file replaces the default system prompt of Claude Code,
       # so only the agents that drop it are agent files (`claude --agent`). The
-      # ones that keep it are launchers that append their prompt instead
+      # ones that keep it have their prompt appended instead
       agentFile =
         agent:
         builtins.concatStringsSep "\n" (
@@ -117,26 +117,25 @@
           ]
         );
 
-      agentLauncher =
+      agentCommand =
         agent:
-        pkgs.writeShellApplication {
-          name = "claude-${agent.name}";
-          text = ''
-            exec ${
-              lib.escapeShellArgs (
-                [ (lib.getExe config.programs.claude-code.finalPackage) ]
-                ++ lib.optionals (deniedTools agent != [ ]) ([ "--disallowedTools" ] ++ deniedTools agent)
-                ++ [
-                  "--append-system-prompt-file"
-                  "${pkgs.writeText "claude-${agent.name}-prompt.md" agent.prompt}"
-                ]
-              )
-            } "$@"
-          '';
-        };
+        [ claudeExe ]
+        ++ (
+          if agent.base == "drop" then
+            [
+              "--agent"
+              agent.name
+            ]
+          else
+            lib.optionals (deniedTools agent != [ ]) ([ "--disallowedTools" ] ++ deniedTools agent)
+            ++ [
+              "--append-system-prompt-file"
+              "${pkgs.writeText "claude-${agent.name}-prompt.md" agent.prompt}"
+            ]
+        );
     in
     lib.mkIf hardware.editor {
-      home.packages = builtins.map agentLauncher (builtins.attrValues (agentsWithBase "keep"));
+      dot.ai.harnesses.claude-code.agents = builtins.mapAttrs (_: agentCommand) selfLib.ai.agents;
 
       programs.claude-code = {
         enable = true;
@@ -165,7 +164,9 @@
 
         skills = selfLib.ai.skills;
 
-        agents = builtins.mapAttrs (_: agentFile) (agentsWithBase "drop");
+        agents = builtins.mapAttrs (_: agentFile) (
+          lib.filterAttrs (_: agent: agent.base == "drop") selfLib.ai.agents
+        );
 
         settings = {
           hooks.Notification = [
@@ -249,14 +250,14 @@
             allow =
               autoAllowedTools
               ++ [
-                # NOTE: these do not come from `programs.mcp`. They read the
+                # NOTE: these do not come from `dot.ai.mcps`. They read the
                 # Claude docs, draw charts in the terminal, and read my cloud
                 # sessions
                 "mcp__plugin_claude-platform_docs__*"
                 "mcp__easel__*"
                 "mcp__claude-code-remote__list_events"
               ]
-              ++ builtins.map (mcp: "${mcpToolPrefix}${mcp}__*") (builtins.attrNames config.programs.mcp.servers);
+              ++ builtins.map (mcp: "${mcpToolPrefix}${mcp}__*") (builtins.attrNames config.dot.ai.mcps);
 
             deny = [
               # NOTE: only `web_fetch` is wanted from the web MCP, searching

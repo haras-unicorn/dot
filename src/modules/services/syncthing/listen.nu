@@ -1,6 +1,6 @@
 def main [] {
-  let interface = r#'{{{interface}}}'#
-  let port = r#'{{{port}}}'#
+  let interface = r#'{{{interface}}}'# | from json
+  let port = r#'{{{port}}}'# | from json
 
   let address = wait-for-address $interface
 

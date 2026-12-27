@@ -20,25 +20,32 @@ directory. Haraspkgs provides the `flake-parts` and `import-tree` plumbing.
       `dot.hardware.disk`, the root wiped on every boot, daily garbage
       collection); it is on for every machine except WSL ones, and each module
       adds what it needs kept to `stolon.keep`
-    - `sandbox/mcps/` — the shared `programs.mcp` registry that Claude Code and
-      OpenCode consume, with the sandboxed git, filesystem, nix (with containers
-      through `mcp-nix-podman`), and web MCP servers (all started through
-      nushell wrappers), and the plan (`mcp-plan` on SQLite) MCP server, which
-      only touches its own database and is not sandboxed; the web wrapper adds
-      the domains that `~/.config/mcp-server-web/config.toml` lists under
-      `projects.<path in home, dashes for slashes>.domains` for the project it
-      starts in, and `mcp-server-web-config <domain>` writes them
-    - `ai/` — Claude Code and OpenCode home modules and supporting AI services
-      (`corm`, `jan`, `learnharness`, `piper`, `tesseract`, `whisper-cpp`);
-      `jan` and `learnharness` run whole inside bwrap through the `jan-bwrap`
-      and `learnharness-bwrap` packages of haraspkgs, with an empty home and
-      only their own data folders, both get their tool and privacy settings
-      merged into their `settings.json` on every start, Jan gets no MCP server
-      but `web`, and LearnHarness gets a read-only workspace folder; `corm` also
-      adds the memory MCP server (`mcp-semantic-memory` on SQLite, embedding
-      through the corm embedding server), and it is switched off by `enabled` at
-      the top of its file for now, because its models do not fit the offline
-      images
+    - `sandbox/mcps/` — fills `dot.ai.mcps`, the MCP servers that the harness
+      modules read, and puts it in the `programs.mcp` registry that Claude Code
+      and OpenCode consume, with the sandboxed git, filesystem, nix (with
+      containers through `mcp-nix-podman`), web, and Path of Exile 2
+      (`mcp-poe-2`, with the project writable and the network shared) MCP
+      servers (all started through nushell wrappers), and the plan (`mcp-plan`
+      on SQLite) MCP server, which only touches its own database and is not
+      sandboxed; the web wrapper adds the domains of the project it starts in
+      (see Project config)
+    - `ai/` — Claude Code and OpenCode home modules, which fill
+      `dot.ai.harnesses` with the command line of each of their agents, the
+      `harness/` part that adds `dot harness` to the CLI, and supporting AI
+      services (`corm`, `jan`, `learnharness`, `piper`, `tesseract`,
+      `whisper-cpp`); `jan` and `learnharness` run whole inside bwrap through
+      the `jan-bwrap` and `learnharness-bwrap` packages of haraspkgs, with an
+      empty home and only their own data folders, both get their tool and
+      privacy settings merged into their `settings.json` on every start, Jan
+      gets no MCP server but `web`, and LearnHarness gets a read-only workspace
+      folder; `corm` also adds the memory MCP server (`mcp-semantic-memory` on
+      SQLite, embedding through the corm embedding server), and it is switched
+      off by `enabled` at the top of its file for now, because its models do not
+      fit the offline images
+  - `cli/` — the `dot` command (see CLI): `default.nix` builds it from its parts
+    and installs it, `cli.nu` is the part it always has, `library/dot-cli/`
+    holds the core of the parts and, in `project.nu`, the project config, and
+    `preview/` the fake that `dev preview` runs it with
   - `resurrected/` — where `dev resurrect` puts a deleted module; it only exists
     while one is being brought back
   - `lib/` — `self.lib` helpers shared across the flake; `self.lib.ai` loads the
@@ -46,9 +53,10 @@ directory. Haraspkgs provides the `flake-parts` and `import-tree` plumbing.
     Claude Code and OpenCode modules (an agent is one markdown file in
     `assets/ai/agents/`, with TOML front matter for its description, whether it
     keeps or drops the default prompt of the harness, and optionally the MCP
-    servers it may use; Claude Code gets a `claude-<name>` launcher for the ones
-    that keep the default prompt, OpenCode an agent file for each), and the
-    sizes and border colors niri and Umbriel share are in `self.lib.compositor`
+    servers it may use; Claude Code gets an agent file for the ones that drop
+    the default prompt and appends the prompt of the others, OpenCode gets an
+    agent file for each), and the sizes and border colors niri and Umbriel share
+    are in `self.lib.compositor`
   - `overlays/` — standalone packages, general wrappers, and overlays; each
     registers `self.overlays.overlays.<name>.value = final: prev: { … }` and is
     available as `pkgs.dotPackages.<name>` (namespace from `namespace.nix`)
@@ -65,7 +73,7 @@ directory. Haraspkgs provides the `flake-parts` and `import-tree` plumbing.
       `downloads.claude.ai/claude-code-releases/<version>/` moves to a release
   - `dev/` — `default.nix` configures the haraspkgs dev shell and generates
     repository files (see below); `resurrect.nu` is the script behind
-    `dev resurrect`
+    `dev resurrect`, and `preview.nu` the one behind `dev preview`
 - `assets/` — static files referenced by modules (hardware reports, wallpapers,
   presets, and the global `AGENTS.md`, skill and agent files under `ai/`; every
   markdown file in `ai/skills/` is a skill named after the file)
@@ -108,6 +116,42 @@ module's `config`, a host device, a service unit, or a session stays a local
 binding in that module, like the MCP server sandboxes in
 `modules/sandbox/mcps/`.
 
+### Project config
+
+`~/.config/mcps/config.yml` holds what I set for a project without putting it in
+the project. `projects` maps a folder, as a path relative to home, to any of
+`harness`, `agent` and `web.domains`. A folder takes the entry of the nearest
+folder at or above it that has one. `src/cli/library/dot-cli/project.nu` reads
+it for `dot harness` and the web server wrapper. `dot harness config` edits it,
+and rewrites the whole file, so comments in it are lost. It is outside every
+sandbox, so agents cannot widen their own access.
+
+### CLI
+
+`dot` is one Nushell script made of parts, shaped like the CLI of
+[tower-of-ha](https://github.com/haras-unicorn/tower-of-ha). The owner of a
+command keeps a `cli.nu`, its output templates and a `preview.toml` next to its
+module, registers them in `self.lib.cli.parts.<name>` and
+`self.lib.cli.previews.<name>`, and its module merges the part into
+`dot.cli.parts.<name>` with what needs `config` or `pkgs`. `dot harness run`
+runs an agent of a harness, taking each of the two from its arguments, the
+project config, or a `gum` menu.
+
+What every part holds to:
+
+- a command runs through `dot-cli action`, and has no required positionals: what
+  is missing comes from `dot-cli pick`, `pick-many` or `ask`
+- it reaches the system only through `dot-cli external`, with a fixed call-site
+  id on the same line, which `preview.toml` answers under `answers`
+- it changes things only inside `dot-cli change`, which `dot dry-run` skips
+- it shows only through `dot-cli output`, with a fixed tag and `<tag>.mustache`
+  next to its `cli.nu`
+- mustache values are JSON, read with `from json`; `preview.toml` fakes them
+  under `variables`
+
+The dev shell has `src/cli/library/` in `NU_LIB_DIRS`, and built scripts get it
+from `self.lib.cli.libraries`.
+
 ## Style deviations
 
 This repository is only my own NixOS configurations. It is not a product, a
@@ -138,8 +182,12 @@ provides the `dev` command (a bash CLI from haraspkgs; `dev -h` lists
 everything):
 
 - `dev format` — format the repository with treefmt (`nixfmt` + `prettier`)
-- `dev check` — run cspell, markdownlint, markdown-link-check, and nil
-  diagnostics in the checkout
+- `dev check` — run cspell, markdownlint, markdown-link-check, nil diagnostics
+  and `dev preview --check` in the checkout
+- `dev preview <command...>` — run `dot` from the working tree against the fake
+  data of the parts, without building it and without touching anything;
+  `--check` checks that every call site has an answer and every output a
+  template
 - `nix flake check` — build the same checks as `dev check` plus the format,
   generated-workflow, and `nix-unit` checks; CI runs this on pull requests.
   Markdown link checks are skipped inside the Nix build sandbox.

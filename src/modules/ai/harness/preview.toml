@@ -1,0 +1,25 @@
+[variables]
+DOT_CLI_PROJECT_CONFIG = "/home/someone/.config/mcps/config.yml"
+
+[variables.DOT_CLI_HARNESSES.claude-code.agents]
+backseat = ["claude", "--agent", "backseat"]
+learning = ["claude", "--agent", "learning"]
+pair = ["claude", "--agent", "pair"]
+
+[variables.DOT_CLI_HARNESSES.opencode.agents]
+backseat = ["opencode", "--agent", "backseat"]
+pair = ["opencode", "--agent", "pair"]
+
+[answers.harness-config]
+stdout = """
+projects:
+  projects:
+    harness: claude-code
+    web:
+      domains:
+        - docs.rs
+"""
+
+[answers.harness-config-write]
+
+[answers.harness-run]

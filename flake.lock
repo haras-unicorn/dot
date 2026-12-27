@@ -156,12 +156,12 @@
     "bun2nix_4": {
       "inputs": {
         "flake-parts": [
-          "mcp-semantic-memory",
+          "mcp-poe-2",
           "haraspkgs",
           "flake-parts"
         ],
         "nixpkgs": [
-          "mcp-semantic-memory",
+          "mcp-poe-2",
           "haraspkgs",
           "nixpkgs"
         ],
@@ -186,12 +186,12 @@
     "bun2nix_5": {
       "inputs": {
         "flake-parts": [
-          "mcp-server-web",
+          "mcp-semantic-memory",
           "haraspkgs",
           "flake-parts"
         ],
         "nixpkgs": [
-          "mcp-server-web",
+          "mcp-semantic-memory",
           "haraspkgs",
           "nixpkgs"
         ],
@@ -216,12 +216,12 @@
     "bun2nix_6": {
       "inputs": {
         "flake-parts": [
-          "nixos-facter-detection-modules",
+          "mcp-server-web",
           "haraspkgs",
           "flake-parts"
         ],
         "nixpkgs": [
-          "nixos-facter-detection-modules",
+          "mcp-server-web",
           "haraspkgs",
           "nixpkgs"
         ],
@@ -246,6 +246,36 @@
     "bun2nix_7": {
       "inputs": {
         "flake-parts": [
+          "nixos-facter-detection-modules",
+          "haraspkgs",
+          "flake-parts"
+        ],
+        "nixpkgs": [
+          "nixos-facter-detection-modules",
+          "haraspkgs",
+          "nixpkgs"
+        ],
+        "systems": "systems_7",
+        "treefmt-nix": "treefmt-nix_12"
+      },
+      "locked": {
+        "lastModified": 1784665499,
+        "narHash": "sha256-9BMxlTxCCDAeoNLtb1a/st7udtTIJep+wpUzquA29VU=",
+        "owner": "nix-community",
+        "repo": "bun2nix",
+        "rev": "0f2a1f0b6f42cebe3b149bf62d38754c5e0e9729",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "repo": "bun2nix",
+        "rev": "0f2a1f0b6f42cebe3b149bf62d38754c5e0e9729",
+        "type": "github"
+      }
+    },
+    "bun2nix_8": {
+      "inputs": {
+        "flake-parts": [
           "stolon",
           "haraspkgs",
           "flake-parts"
@@ -255,8 +285,8 @@
           "haraspkgs",
           "nixpkgs"
         ],
-        "systems": "systems_8",
-        "treefmt-nix": "treefmt-nix_12"
+        "systems": "systems_9",
+        "treefmt-nix": "treefmt-nix_14"
       },
       "locked": {
         "lastModified": 1784665499,
@@ -353,6 +383,21 @@
         "type": "github"
       }
     },
+    "crane_11": {
+      "locked": {
+        "lastModified": 1796168165,
+        "narHash": "sha256-YWX0RjFUUEPLpV0YAtHc9YNWkcR8Y7RDJ97E5Dmo5gE=",
+        "owner": "ipetkov",
+        "repo": "crane",
+        "rev": "5b11710bb76ad7a97764dc630775a89d34d8c019",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ipetkov",
+        "repo": "crane",
+        "type": "github"
+      }
+    },
     "crane_2": {
       "locked": {
         "lastModified": 1785782307,
@@ -430,11 +475,11 @@
     },
     "crane_7": {
       "locked": {
-        "lastModified": 1792350552,
-        "narHash": "sha256-292lvpvxTGKryKxh3/3tcIVi85CwYGdl4oOi113Sob8=",
+        "lastModified": 1796168165,
+        "narHash": "sha256-YWX0RjFUUEPLpV0YAtHc9YNWkcR8Y7RDJ97E5Dmo5gE=",
         "owner": "ipetkov",
         "repo": "crane",
-        "rev": "e675a36b7377bebe41d548388a2501cbb16d380d",
+        "rev": "5b11710bb76ad7a97764dc630775a89d34d8c019",
         "type": "github"
       },
       "original": {
@@ -460,11 +505,11 @@
     },
     "crane_9": {
       "locked": {
-        "lastModified": 1796168165,
-        "narHash": "sha256-YWX0RjFUUEPLpV0YAtHc9YNWkcR8Y7RDJ97E5Dmo5gE=",
+        "lastModified": 1792350552,
+        "narHash": "sha256-292lvpvxTGKryKxh3/3tcIVi85CwYGdl4oOi113Sob8=",
         "owner": "ipetkov",
         "repo": "crane",
-        "rev": "5b11710bb76ad7a97764dc630775a89d34d8c019",
+        "rev": "e675a36b7377bebe41d548388a2501cbb16d380d",
         "type": "github"
       },
       "original": {
@@ -574,6 +619,51 @@
     "flake-parts_10": {
       "inputs": {
         "nixpkgs-lib": [
+          "mcp-poe-2",
+          "haraspkgs",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796169493,
+        "narHash": "sha256-Ljl9I/IJyDOIfWQtXod8f81JnDgc4HoveQrobekrtX4=",
+        "owner": "hercules-ci",
+        "repo": "flake-parts",
+        "rev": "63bf28d1422cb81de4e64a29cb4c7b92ca5d97fc",
+        "type": "github"
+      },
+      "original": {
+        "owner": "hercules-ci",
+        "repo": "flake-parts",
+        "type": "github"
+      }
+    },
+    "flake-parts_11": {
+      "inputs": {
+        "nixpkgs-lib": [
+          "mcp-poe-2",
+          "haraspkgs",
+          "nixpak",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796169493,
+        "narHash": "sha256-Ljl9I/IJyDOIfWQtXod8f81JnDgc4HoveQrobekrtX4=",
+        "owner": "hercules-ci",
+        "repo": "flake-parts",
+        "rev": "63bf28d1422cb81de4e64a29cb4c7b92ca5d97fc",
+        "type": "github"
+      },
+      "original": {
+        "owner": "hercules-ci",
+        "repo": "flake-parts",
+        "type": "github"
+      }
+    },
+    "flake-parts_12": {
+      "inputs": {
+        "nixpkgs-lib": [
           "mcp-semantic-memory",
           "haraspkgs",
           "nixpkgs"
@@ -593,7 +683,7 @@
         "type": "github"
       }
     },
-    "flake-parts_11": {
+    "flake-parts_13": {
       "inputs": {
         "nixpkgs-lib": [
           "mcp-server-web",
@@ -615,7 +705,7 @@
         "type": "github"
       }
     },
-    "flake-parts_12": {
+    "flake-parts_14": {
       "inputs": {
         "nixpkgs-lib": [
           "nixos-facter-detection-modules",
@@ -637,7 +727,7 @@
         "type": "github"
       }
     },
-    "flake-parts_13": {
+    "flake-parts_15": {
       "inputs": {
         "nixpkgs-lib": [
           "nur",
@@ -658,7 +748,7 @@
         "type": "github"
       }
     },
-    "flake-parts_14": {
+    "flake-parts_16": {
       "inputs": {
         "nixpkgs-lib": [
           "stolon",
@@ -680,7 +770,7 @@
         "type": "github"
       }
     },
-    "flake-parts_15": {
+    "flake-parts_17": {
       "inputs": {
         "nixpkgs-lib": [
           "stolon",
@@ -703,7 +793,7 @@
         "type": "github"
       }
     },
-    "flake-parts_16": {
+    "flake-parts_18": {
       "inputs": {
         "nixpkgs-lib": [
           "stylix",
@@ -949,11 +1039,11 @@
     "github-gitignore_3": {
       "flake": false,
       "locked": {
-        "lastModified": 1790974778,
-        "narHash": "sha256-nFxjp+p0s5J3IwVkHs+ZAHLDd2cPliL7NqmAq3KIa/g=",
+        "lastModified": 1796420994,
+        "narHash": "sha256-Brevg7Pvi1Rk5HIIVK78YRe7bFSDGsQBp4gIcYuP90k=",
         "owner": "github",
         "repo": "gitignore",
-        "rev": "0e5d690153ca3da8a4a1aef2d053406f408f531c",
+        "rev": "34e7fdd2349595fbbdfa2fb4958a1bd2fb0d9303",
         "type": "github"
       },
       "original": {
@@ -981,6 +1071,22 @@
     "github-gitignore_5": {
       "flake": false,
       "locked": {
+        "lastModified": 1790974778,
+        "narHash": "sha256-nFxjp+p0s5J3IwVkHs+ZAHLDd2cPliL7NqmAq3KIa/g=",
+        "owner": "github",
+        "repo": "gitignore",
+        "rev": "0e5d690153ca3da8a4a1aef2d053406f408f531c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "github",
+        "repo": "gitignore",
+        "type": "github"
+      }
+    },
+    "github-gitignore_6": {
+      "flake": false,
+      "locked": {
         "lastModified": 1796420994,
         "narHash": "sha256-Brevg7Pvi1Rk5HIIVK78YRe7bFSDGsQBp4gIcYuP90k=",
         "owner": "github",
@@ -994,7 +1100,7 @@
         "type": "github"
       }
     },
-    "github-gitignore_6": {
+    "github-gitignore_7": {
       "flake": false,
       "locked": {
         "lastModified": 1796420994,
@@ -1104,14 +1210,48 @@
         "home-manager": "home-manager_4",
         "import-tree": "import-tree_5",
         "nix-unit": "nix-unit_3",
+        "nixpak": "nixpak_2",
         "nixpkgs": [
-          "mcp-semantic-memory",
+          "mcp-poe-2",
           "nixpkgs"
         ],
         "pyproject-build-systems": "pyproject-build-systems_4",
         "pyproject-nix": "pyproject-nix_4",
         "rust-overlay": "rust-overlay_8",
         "uv2nix": "uv2nix_4"
+      },
+      "locked": {
+        "lastModified": 1797001539,
+        "narHash": "sha256-DGE9oAWeByeTIHJ6lbWA0wl9h2xd0Tc7UrPK/Xn5LlQ=",
+        "owner": "haras-unicorn",
+        "repo": "haraspkgs",
+        "rev": "7ed049c7e2ea48809adbdac5dd55364bd900a84d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "haras-unicorn",
+        "ref": "v2.0.0",
+        "repo": "haraspkgs",
+        "type": "github"
+      }
+    },
+    "haraspkgs_4": {
+      "inputs": {
+        "bun2nix": "bun2nix_5",
+        "crane": "crane_8",
+        "flake-parts": "flake-parts_12",
+        "github-gitignore": "github-gitignore_4",
+        "home-manager": "home-manager_5",
+        "import-tree": "import-tree_6",
+        "nix-unit": "nix-unit_4",
+        "nixpkgs": [
+          "mcp-semantic-memory",
+          "nixpkgs"
+        ],
+        "pyproject-build-systems": "pyproject-build-systems_5",
+        "pyproject-nix": "pyproject-nix_5",
+        "rust-overlay": "rust-overlay_9",
+        "uv2nix": "uv2nix_5"
       },
       "locked": {
         "lastModified": 1794314304,
@@ -1128,23 +1268,23 @@
         "type": "github"
       }
     },
-    "haraspkgs_4": {
+    "haraspkgs_5": {
       "inputs": {
-        "bun2nix": "bun2nix_5",
-        "crane": "crane_8",
-        "flake-parts": "flake-parts_11",
-        "github-gitignore": "github-gitignore_4",
-        "home-manager": "home-manager_5",
-        "import-tree": "import-tree_6",
-        "nix-unit": "nix-unit_4",
+        "bun2nix": "bun2nix_6",
+        "crane": "crane_9",
+        "flake-parts": "flake-parts_13",
+        "github-gitignore": "github-gitignore_5",
+        "home-manager": "home-manager_6",
+        "import-tree": "import-tree_7",
+        "nix-unit": "nix-unit_5",
         "nixpkgs": [
           "mcp-server-web",
           "nixpkgs"
         ],
-        "pyproject-build-systems": "pyproject-build-systems_5",
-        "pyproject-nix": "pyproject-nix_5",
-        "rust-overlay": "rust-overlay_9",
-        "uv2nix": "uv2nix_5"
+        "pyproject-build-systems": "pyproject-build-systems_6",
+        "pyproject-nix": "pyproject-nix_6",
+        "rust-overlay": "rust-overlay_10",
+        "uv2nix": "uv2nix_6"
       },
       "locked": {
         "lastModified": 1793358345,
@@ -1161,23 +1301,23 @@
         "type": "github"
       }
     },
-    "haraspkgs_5": {
+    "haraspkgs_6": {
       "inputs": {
-        "bun2nix": "bun2nix_6",
-        "crane": "crane_9",
-        "flake-parts": "flake-parts_12",
-        "github-gitignore": "github-gitignore_5",
-        "home-manager": "home-manager_6",
-        "import-tree": "import-tree_7",
-        "nix-unit": "nix-unit_5",
+        "bun2nix": "bun2nix_7",
+        "crane": "crane_10",
+        "flake-parts": "flake-parts_14",
+        "github-gitignore": "github-gitignore_6",
+        "home-manager": "home-manager_7",
+        "import-tree": "import-tree_8",
+        "nix-unit": "nix-unit_6",
         "nixpkgs": [
           "nixos-facter-detection-modules",
           "nixpkgs"
         ],
-        "pyproject-build-systems": "pyproject-build-systems_6",
-        "pyproject-nix": "pyproject-nix_6",
-        "rust-overlay": "rust-overlay_10",
-        "uv2nix": "uv2nix_6"
+        "pyproject-build-systems": "pyproject-build-systems_7",
+        "pyproject-nix": "pyproject-nix_7",
+        "rust-overlay": "rust-overlay_11",
+        "uv2nix": "uv2nix_7"
       },
       "locked": {
         "lastModified": 1796757953,
@@ -1194,27 +1334,27 @@
         "type": "github"
       }
     },
-    "haraspkgs_6": {
+    "haraspkgs_7": {
       "inputs": {
-        "bun2nix": "bun2nix_7",
-        "crane": "crane_10",
-        "flake-parts": "flake-parts_14",
-        "github-gitignore": "github-gitignore_6",
+        "bun2nix": "bun2nix_8",
+        "crane": "crane_11",
+        "flake-parts": "flake-parts_16",
+        "github-gitignore": "github-gitignore_7",
         "home-manager": [
           "stolon",
           "home-manager"
         ],
-        "import-tree": "import-tree_8",
-        "nix-unit": "nix-unit_6",
-        "nixpak": "nixpak_2",
+        "import-tree": "import-tree_9",
+        "nix-unit": "nix-unit_7",
+        "nixpak": "nixpak_3",
         "nixpkgs": [
           "stolon",
           "nixpkgs"
         ],
-        "pyproject-build-systems": "pyproject-build-systems_7",
-        "pyproject-nix": "pyproject-nix_7",
-        "rust-overlay": "rust-overlay_11",
-        "uv2nix": "uv2nix_7"
+        "pyproject-build-systems": "pyproject-build-systems_8",
+        "pyproject-nix": "pyproject-nix_8",
+        "rust-overlay": "rust-overlay_12",
+        "uv2nix": "uv2nix_8"
       },
       "locked": {
         "lastModified": 1797001539,
@@ -1259,6 +1399,35 @@
       }
     },
     "hercules-ci-effects_2": {
+      "inputs": {
+        "flake-parts": [
+          "mcp-poe-2",
+          "haraspkgs",
+          "nixpak",
+          "flake-parts"
+        ],
+        "nixpkgs": [
+          "mcp-poe-2",
+          "haraspkgs",
+          "nixpak",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1794718771,
+        "narHash": "sha256-3edxvSEsSydCs3FH3m0BQswY/84BhJeDdD4JVEVJmNY=",
+        "owner": "hercules-ci",
+        "repo": "hercules-ci-effects",
+        "rev": "eb94ef1ca6da1029c0435cdb09fe269ddb5075cd",
+        "type": "github"
+      },
+      "original": {
+        "owner": "hercules-ci",
+        "repo": "hercules-ci-effects",
+        "type": "github"
+      }
+    },
+    "hercules-ci-effects_3": {
       "inputs": {
         "flake-parts": [
           "stolon",
@@ -1356,6 +1525,29 @@
     "home-manager_4": {
       "inputs": {
         "nixpkgs": [
+          "mcp-poe-2",
+          "haraspkgs",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796531802,
+        "narHash": "sha256-+nReW9+RcOIYXKHUa+m5IqMbUGK+EZjpd1BUzhmW5b4=",
+        "owner": "nix-community",
+        "repo": "home-manager",
+        "rev": "5c6bfac978daf0f4a5654229381c03e61343229e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "ref": "release-26.11",
+        "repo": "home-manager",
+        "type": "github"
+      }
+    },
+    "home-manager_5": {
+      "inputs": {
+        "nixpkgs": [
           "mcp-semantic-memory",
           "haraspkgs",
           "nixpkgs"
@@ -1376,7 +1568,7 @@
         "type": "github"
       }
     },
-    "home-manager_5": {
+    "home-manager_6": {
       "inputs": {
         "nixpkgs": [
           "mcp-server-web",
@@ -1399,7 +1591,7 @@
         "type": "github"
       }
     },
-    "home-manager_6": {
+    "home-manager_7": {
       "inputs": {
         "nixpkgs": [
           "nixos-facter-detection-modules",
@@ -1567,6 +1759,21 @@
         "type": "github"
       }
     },
+    "import-tree_9": {
+      "locked": {
+        "lastModified": 1788467110,
+        "narHash": "sha256-ljEMTXP/rH0tOvDzc9gzwww6KcHRPRnEHzd9lK48V7s=",
+        "owner": "vic",
+        "repo": "import-tree",
+        "rev": "eb1b52eaecc57f7c136d07ae8a93e724dfecac46",
+        "type": "github"
+      },
+      "original": {
+        "owner": "vic",
+        "repo": "import-tree",
+        "type": "github"
+      }
+    },
     "luciole": {
       "inputs": {
         "nixpkgs": "nixpkgs_5"
@@ -1678,6 +1885,29 @@
         "type": "github"
       }
     },
+    "mcp-poe-2": {
+      "inputs": {
+        "haraspkgs": "haraspkgs_3",
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "pob-poe2": "pob-poe2"
+      },
+      "locked": {
+        "lastModified": 1797880027,
+        "narHash": "sha256-v5JBl8b6Qfu4L+eQnbnuG9rLpTALXHrQDVxal2lsNLk=",
+        "owner": "haras-unicorn",
+        "repo": "mcp-poe-2",
+        "rev": "efe031972949a89fbee715f078727987b7e51312",
+        "type": "github"
+      },
+      "original": {
+        "owner": "haras-unicorn",
+        "ref": "refs/tags/v0.1.1",
+        "repo": "mcp-poe-2",
+        "type": "github"
+      }
+    },
     "mcp-rss": {
       "inputs": {
         "crane": "crane_2",
@@ -1702,7 +1932,7 @@
     },
     "mcp-semantic-memory": {
       "inputs": {
-        "haraspkgs": "haraspkgs_3",
+        "haraspkgs": "haraspkgs_4",
         "nixpkgs": [
           "nixpkgs"
         ]
@@ -1724,7 +1954,7 @@
     },
     "mcp-server-web": {
       "inputs": {
-        "haraspkgs": "haraspkgs_4",
+        "haraspkgs": "haraspkgs_5",
         "nixpkgs": [
           "nixpkgs"
         ]
@@ -1835,7 +2065,7 @@
     "nix-github-actions_3": {
       "inputs": {
         "nixpkgs": [
-          "mcp-semantic-memory",
+          "mcp-poe-2",
           "haraspkgs",
           "nix-unit",
           "nixpkgs"
@@ -1858,7 +2088,7 @@
     "nix-github-actions_4": {
       "inputs": {
         "nixpkgs": [
-          "mcp-server-web",
+          "mcp-semantic-memory",
           "haraspkgs",
           "nix-unit",
           "nixpkgs"
@@ -1881,7 +2111,7 @@
     "nix-github-actions_5": {
       "inputs": {
         "nixpkgs": [
-          "nixos-facter-detection-modules",
+          "mcp-server-web",
           "haraspkgs",
           "nix-unit",
           "nixpkgs"
@@ -1902,6 +2132,29 @@
       }
     },
     "nix-github-actions_6": {
+      "inputs": {
+        "nixpkgs": [
+          "nixos-facter-detection-modules",
+          "haraspkgs",
+          "nix-unit",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1737420293,
+        "narHash": "sha256-F1G5ifvqTpJq7fdkT34e/Jy9VCyzd5XfJ9TO8fHhJWE=",
+        "owner": "nix-community",
+        "repo": "nix-github-actions",
+        "rev": "f4158fa080ef4503c8f4c820967d946c2af31ec9",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "repo": "nix-github-actions",
+        "type": "github"
+      }
+    },
+    "nix-github-actions_7": {
       "inputs": {
         "nixpkgs": [
           "stolon",
@@ -1995,7 +2248,7 @@
       "inputs": {
         "nix-github-actions": "nix-github-actions_3",
         "nixpkgs": [
-          "mcp-semantic-memory",
+          "mcp-poe-2",
           "haraspkgs",
           "nixpkgs"
         ],
@@ -2019,7 +2272,7 @@
       "inputs": {
         "nix-github-actions": "nix-github-actions_4",
         "nixpkgs": [
-          "mcp-server-web",
+          "mcp-semantic-memory",
           "haraspkgs",
           "nixpkgs"
         ],
@@ -2043,7 +2296,7 @@
       "inputs": {
         "nix-github-actions": "nix-github-actions_5",
         "nixpkgs": [
-          "nixos-facter-detection-modules",
+          "mcp-server-web",
           "haraspkgs",
           "nixpkgs"
         ],
@@ -2067,7 +2320,7 @@
       "inputs": {
         "nix-github-actions": "nix-github-actions_6",
         "nixpkgs": [
-          "stolon",
+          "nixos-facter-detection-modules",
           "haraspkgs",
           "nixpkgs"
         ],
@@ -2087,9 +2340,33 @@
         "type": "github"
       }
     },
+    "nix-unit_7": {
+      "inputs": {
+        "nix-github-actions": "nix-github-actions_7",
+        "nixpkgs": [
+          "stolon",
+          "haraspkgs",
+          "nixpkgs"
+        ],
+        "treefmt-nix": "treefmt-nix_15"
+      },
+      "locked": {
+        "lastModified": 1784925540,
+        "narHash": "sha256-11IOL5tyJbB3vMQzzhIULuPtoHJpkLFz4BaKApm6t0Q=",
+        "owner": "nix-community",
+        "repo": "nix-unit",
+        "rev": "b3d16367c54621fd073aa8c1dd510042f771f624",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "repo": "nix-unit",
+        "type": "github"
+      }
+    },
     "nixos-facter-detection-modules": {
       "inputs": {
-        "haraspkgs": "haraspkgs_5",
+        "haraspkgs": "haraspkgs_6",
         "nixpkgs": [
           "nixpkgs"
         ]
@@ -2156,8 +2433,32 @@
     },
     "nixpak_2": {
       "inputs": {
-        "flake-parts": "flake-parts_15",
+        "flake-parts": "flake-parts_11",
         "hercules-ci-effects": "hercules-ci-effects_2",
+        "nixpkgs": [
+          "mcp-poe-2",
+          "haraspkgs",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796869656,
+        "narHash": "sha256-8NIN+OTm8esnhXzHvvGfOWkzfRNScoUn6eFUZI84v2Q=",
+        "owner": "nixpak",
+        "repo": "nixpak",
+        "rev": "376c73874660103037949f72718a0aa0b66c9eaf",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nixpak",
+        "repo": "nixpak",
+        "type": "github"
+      }
+    },
+    "nixpak_3": {
+      "inputs": {
+        "flake-parts": "flake-parts_17",
+        "hercules-ci-effects": "hercules-ci-effects_3",
         "nixpkgs": [
           "stolon",
           "haraspkgs",
@@ -2411,7 +2712,7 @@
     },
     "nur": {
       "inputs": {
-        "flake-parts": "flake-parts_13",
+        "flake-parts": "flake-parts_15",
         "nixpkgs": [
           "nixpkgs"
         ]
@@ -2474,6 +2775,23 @@
       "original": {
         "owner": "haras-unicorn",
         "repo": "omw",
+        "type": "github"
+      }
+    },
+    "pob-poe2": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797235926,
+        "narHash": "sha256-OKHWa4PLVN/ecuxaSpDhzS5KuoiTEyFJfHrglU4ZZ64=",
+        "owner": "PathOfBuildingCommunity",
+        "repo": "PathOfBuilding-PoE2",
+        "rev": "3d6df1a6600976d50131baa5698e606f31e51db5",
+        "type": "github"
+      },
+      "original": {
+        "owner": "PathOfBuildingCommunity",
+        "ref": "v0.26.0",
+        "repo": "PathOfBuilding-PoE2",
         "type": "github"
       }
     },
@@ -2570,6 +2888,38 @@
     "pyproject-build-systems_4": {
       "inputs": {
         "nixpkgs": [
+          "mcp-poe-2",
+          "haraspkgs",
+          "nixpkgs"
+        ],
+        "pyproject-nix": [
+          "mcp-poe-2",
+          "haraspkgs",
+          "pyproject-nix"
+        ],
+        "uv2nix": [
+          "mcp-poe-2",
+          "haraspkgs",
+          "uv2nix"
+        ]
+      },
+      "locked": {
+        "lastModified": 1794012432,
+        "narHash": "sha256-zBKFTg7tEGApNt+CEKI5+WNNomD5MZqYNBr+r6/Bmdg=",
+        "owner": "pyproject-nix",
+        "repo": "build-system-pkgs",
+        "rev": "bdbc5f8dd2ad6136bb2ccecb14f6ec343965b194",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pyproject-nix",
+        "repo": "build-system-pkgs",
+        "type": "github"
+      }
+    },
+    "pyproject-build-systems_5": {
+      "inputs": {
+        "nixpkgs": [
           "mcp-semantic-memory",
           "haraspkgs",
           "nixpkgs"
@@ -2599,7 +2949,7 @@
         "type": "github"
       }
     },
-    "pyproject-build-systems_5": {
+    "pyproject-build-systems_6": {
       "inputs": {
         "nixpkgs": [
           "mcp-server-web",
@@ -2631,7 +2981,7 @@
         "type": "github"
       }
     },
-    "pyproject-build-systems_6": {
+    "pyproject-build-systems_7": {
       "inputs": {
         "nixpkgs": [
           "nixos-facter-detection-modules",
@@ -2663,7 +3013,7 @@
         "type": "github"
       }
     },
-    "pyproject-build-systems_7": {
+    "pyproject-build-systems_8": {
       "inputs": {
         "nixpkgs": [
           "stolon",
@@ -2762,17 +3112,17 @@
     "pyproject-nix_4": {
       "inputs": {
         "nixpkgs": [
-          "mcp-semantic-memory",
+          "mcp-poe-2",
           "haraspkgs",
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1791657700,
-        "narHash": "sha256-vcCAvhtA7hG+/gOge29hYHy7I/dLkIsr5nLx4sFEQic=",
+        "lastModified": 1793820880,
+        "narHash": "sha256-NUMabnvaL/0Ah9WM9pBMXEp+dQjMSYjezZ/fNjXouLQ=",
         "owner": "pyproject-nix",
         "repo": "pyproject.nix",
-        "rev": "ddc400a6883b042646d0940e65971bb7f7e96107",
+        "rev": "d43f0e74444c1f266c640fc49ce6ce6fb69d33c3",
         "type": "github"
       },
       "original": {
@@ -2784,7 +3134,7 @@
     "pyproject-nix_5": {
       "inputs": {
         "nixpkgs": [
-          "mcp-server-web",
+          "mcp-semantic-memory",
           "haraspkgs",
           "nixpkgs"
         ]
@@ -2806,6 +3156,28 @@
     "pyproject-nix_6": {
       "inputs": {
         "nixpkgs": [
+          "mcp-server-web",
+          "haraspkgs",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1791657700,
+        "narHash": "sha256-vcCAvhtA7hG+/gOge29hYHy7I/dLkIsr5nLx4sFEQic=",
+        "owner": "pyproject-nix",
+        "repo": "pyproject.nix",
+        "rev": "ddc400a6883b042646d0940e65971bb7f7e96107",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pyproject-nix",
+        "repo": "pyproject.nix",
+        "type": "github"
+      }
+    },
+    "pyproject-nix_7": {
+      "inputs": {
+        "nixpkgs": [
           "nixos-facter-detection-modules",
           "haraspkgs",
           "nixpkgs"
@@ -2825,7 +3197,7 @@
         "type": "github"
       }
     },
-    "pyproject-nix_7": {
+    "pyproject-nix_8": {
       "inputs": {
         "nixpkgs": [
           "stolon",
@@ -2856,6 +3228,7 @@
         "luciole": "luciole",
         "mcp-nix": "mcp-nix_2",
         "mcp-plan": "mcp-plan_2",
+        "mcp-poe-2": "mcp-poe-2",
         "mcp-semantic-memory": "mcp-semantic-memory",
         "mcp-server-web": "mcp-server-web",
         "musnix": "musnix",
@@ -2915,6 +3288,28 @@
     "rust-overlay_10": {
       "inputs": {
         "nixpkgs": [
+          "mcp-server-web",
+          "haraspkgs",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1793000331,
+        "narHash": "sha256-6sLQgHX/V/yF8VrhmsJroujeRua1GY3nDTEpnY7tHF4=",
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "rev": "0d0575988e4bb9ebc4cf1afb1cec1ceac0b5914e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "type": "github"
+      }
+    },
+    "rust-overlay_11": {
+      "inputs": {
+        "nixpkgs": [
           "nixos-facter-detection-modules",
           "haraspkgs",
           "nixpkgs"
@@ -2934,7 +3329,7 @@
         "type": "github"
       }
     },
-    "rust-overlay_11": {
+    "rust-overlay_12": {
       "inputs": {
         "nixpkgs": [
           "stolon",
@@ -3089,17 +3484,17 @@
     "rust-overlay_8": {
       "inputs": {
         "nixpkgs": [
-          "mcp-semantic-memory",
+          "mcp-poe-2",
           "haraspkgs",
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1793000331,
-        "narHash": "sha256-6sLQgHX/V/yF8VrhmsJroujeRua1GY3nDTEpnY7tHF4=",
+        "lastModified": 1796734815,
+        "narHash": "sha256-16u9PWMkrOfMsOO8p2urejRYNYy7N71Dotu7C5t1x08=",
         "owner": "oxalica",
         "repo": "rust-overlay",
-        "rev": "0d0575988e4bb9ebc4cf1afb1cec1ceac0b5914e",
+        "rev": "00937cecb042acd8f76a06824f4af5c2fad1b043",
         "type": "github"
       },
       "original": {
@@ -3111,7 +3506,7 @@
     "rust-overlay_9": {
       "inputs": {
         "nixpkgs": [
-          "mcp-server-web",
+          "mcp-semantic-memory",
           "haraspkgs",
           "nixpkgs"
         ]
@@ -3153,7 +3548,7 @@
     "spicetify-nix": {
       "inputs": {
         "nixpkgs": "nixpkgs_9",
-        "systems": "systems_7"
+        "systems": "systems_8"
       },
       "locked": {
         "lastModified": 1796562189,
@@ -3172,7 +3567,7 @@
     "stolon": {
       "inputs": {
         "disko": "disko",
-        "haraspkgs": "haraspkgs_6",
+        "haraspkgs": "haraspkgs_7",
         "home-manager": [
           "home-manager"
         ],
@@ -3203,11 +3598,11 @@
         "base16-helix": "base16-helix",
         "base16-vim": "base16-vim",
         "firefox-gnome-theme": "firefox-gnome-theme",
-        "flake-parts": "flake-parts_16",
+        "flake-parts": "flake-parts_18",
         "gnome-shell": "gnome-shell",
         "nixpkgs": "nixpkgs_10",
         "nur": "nur_2",
-        "systems": "systems_9",
+        "systems": "systems_10",
         "tinted-kitty": "tinted-kitty",
         "tinted-schemes": "tinted-schemes",
         "tinted-tmux": "tinted-tmux",
@@ -3240,6 +3635,22 @@
       "original": {
         "owner": "nix-systems",
         "repo": "triplet",
+        "type": "github"
+      }
+    },
+    "systems_10": {
+      "locked": {
+        "lastModified": 1774449309,
+        "narHash": "sha256-brhZ8DmuGtzkCYHJg4HEd602amKm89Y9ytsFZ5uWD1w=",
+        "owner": "nix-systems",
+        "repo": "default",
+        "rev": "c29398b59d2048c4ab79345812849c9bd15e9150",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-systems",
+        "ref": "future-26.11",
+        "repo": "default",
         "type": "github"
       }
     },
@@ -3320,21 +3731,6 @@
     },
     "systems_7": {
       "locked": {
-        "lastModified": 1791244623,
-        "narHash": "sha256-uuanbkFk8a313Zfrxdcz8Us/yQtaxNnKJtX8v0ZPpd8=",
-        "owner": "nix-systems",
-        "repo": "default",
-        "rev": "d36eeed142f88b5a636f2e3856a53c61654cf29b",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nix-systems",
-        "repo": "default",
-        "type": "github"
-      }
-    },
-    "systems_8": {
-      "locked": {
         "lastModified": 1776166891,
         "narHash": "sha256-bI8yrEGjrohR5hkQox7UrxDH7XqrYMwI8SL/LrJ1+S8=",
         "owner": "nix-systems",
@@ -3348,19 +3744,33 @@
         "type": "github"
       }
     },
-    "systems_9": {
+    "systems_8": {
       "locked": {
-        "lastModified": 1774449309,
-        "narHash": "sha256-brhZ8DmuGtzkCYHJg4HEd602amKm89Y9ytsFZ5uWD1w=",
+        "lastModified": 1791244623,
+        "narHash": "sha256-uuanbkFk8a313Zfrxdcz8Us/yQtaxNnKJtX8v0ZPpd8=",
         "owner": "nix-systems",
         "repo": "default",
-        "rev": "c29398b59d2048c4ab79345812849c9bd15e9150",
+        "rev": "d36eeed142f88b5a636f2e3856a53c61654cf29b",
         "type": "github"
       },
       "original": {
         "owner": "nix-systems",
-        "ref": "future-26.11",
         "repo": "default",
+        "type": "github"
+      }
+    },
+    "systems_9": {
+      "locked": {
+        "lastModified": 1776166891,
+        "narHash": "sha256-bI8yrEGjrohR5hkQox7UrxDH7XqrYMwI8SL/LrJ1+S8=",
+        "owner": "nix-systems",
+        "repo": "triplet",
+        "rev": "6de7bc09397911ce03636afbcf6118745ab2cda0",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-systems",
+        "repo": "triplet",
         "type": "github"
       }
     },
@@ -3453,7 +3863,7 @@
     "treefmt-nix_10": {
       "inputs": {
         "nixpkgs": [
-          "nixos-facter-detection-modules",
+          "mcp-server-web",
           "haraspkgs",
           "bun2nix",
           "nixpkgs"
@@ -3476,7 +3886,7 @@
     "treefmt-nix_11": {
       "inputs": {
         "nixpkgs": [
-          "nixos-facter-detection-modules",
+          "mcp-server-web",
           "haraspkgs",
           "nix-unit",
           "nixpkgs"
@@ -3499,7 +3909,7 @@
     "treefmt-nix_12": {
       "inputs": {
         "nixpkgs": [
-          "stolon",
+          "nixos-facter-detection-modules",
           "haraspkgs",
           "bun2nix",
           "nixpkgs"
@@ -3520,6 +3930,52 @@
       }
     },
     "treefmt-nix_13": {
+      "inputs": {
+        "nixpkgs": [
+          "nixos-facter-detection-modules",
+          "haraspkgs",
+          "nix-unit",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1784369104,
+        "narHash": "sha256-47cxbcZODibHv3rELFQ9vZly0vUNkND/atn/U7HLeb0=",
+        "owner": "numtide",
+        "repo": "treefmt-nix",
+        "rev": "df3c0640565d04a0261253cdd89fce78ec50168a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "numtide",
+        "repo": "treefmt-nix",
+        "type": "github"
+      }
+    },
+    "treefmt-nix_14": {
+      "inputs": {
+        "nixpkgs": [
+          "stolon",
+          "haraspkgs",
+          "bun2nix",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1784369104,
+        "narHash": "sha256-47cxbcZODibHv3rELFQ9vZly0vUNkND/atn/U7HLeb0=",
+        "owner": "numtide",
+        "repo": "treefmt-nix",
+        "rev": "df3c0640565d04a0261253cdd89fce78ec50168a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "numtide",
+        "repo": "treefmt-nix",
+        "type": "github"
+      }
+    },
+    "treefmt-nix_15": {
       "inputs": {
         "nixpkgs": [
           "stolon",
@@ -3635,7 +4091,7 @@
     "treefmt-nix_6": {
       "inputs": {
         "nixpkgs": [
-          "mcp-semantic-memory",
+          "mcp-poe-2",
           "haraspkgs",
           "bun2nix",
           "nixpkgs"
@@ -3658,7 +4114,7 @@
     "treefmt-nix_7": {
       "inputs": {
         "nixpkgs": [
-          "mcp-semantic-memory",
+          "mcp-poe-2",
           "haraspkgs",
           "nix-unit",
           "nixpkgs"
@@ -3681,7 +4137,7 @@
     "treefmt-nix_8": {
       "inputs": {
         "nixpkgs": [
-          "mcp-server-web",
+          "mcp-semantic-memory",
           "haraspkgs",
           "bun2nix",
           "nixpkgs"
@@ -3704,7 +4160,7 @@
     "treefmt-nix_9": {
       "inputs": {
         "nixpkgs": [
-          "mcp-server-web",
+          "mcp-semantic-memory",
           "haraspkgs",
           "nix-unit",
           "nixpkgs"
@@ -3824,6 +4280,33 @@
     "uv2nix_4": {
       "inputs": {
         "nixpkgs": [
+          "mcp-poe-2",
+          "haraspkgs",
+          "nixpkgs"
+        ],
+        "pyproject-nix": [
+          "mcp-poe-2",
+          "haraspkgs",
+          "pyproject-nix"
+        ]
+      },
+      "locked": {
+        "lastModified": 1793272761,
+        "narHash": "sha256-3CE1CEwprYlHRlRVkXDkhqec0jjF9Cti7tdk8vVDsCM=",
+        "owner": "pyproject-nix",
+        "repo": "uv2nix",
+        "rev": "c361746c7d630d98b972378290547c8d35542a7a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pyproject-nix",
+        "repo": "uv2nix",
+        "type": "github"
+      }
+    },
+    "uv2nix_5": {
+      "inputs": {
+        "nixpkgs": [
           "mcp-semantic-memory",
           "haraspkgs",
           "nixpkgs"
@@ -3848,7 +4331,7 @@
         "type": "github"
       }
     },
-    "uv2nix_5": {
+    "uv2nix_6": {
       "inputs": {
         "nixpkgs": [
           "mcp-server-web",
@@ -3875,7 +4358,7 @@
         "type": "github"
       }
     },
-    "uv2nix_6": {
+    "uv2nix_7": {
       "inputs": {
         "nixpkgs": [
           "nixos-facter-detection-modules",
@@ -3902,7 +4385,7 @@
         "type": "github"
       }
     },
-    "uv2nix_7": {
+    "uv2nix_8": {
       "inputs": {
         "nixpkgs": [
           "stolon",

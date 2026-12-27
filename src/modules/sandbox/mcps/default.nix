@@ -69,6 +69,7 @@
       filesystemMcpServer = inputs.haraspkgs.packages.${system}.mcp-server-filesystem-bwrap;
       planMcpServer = inputs.mcp-plan.packages.${system}.mcp-plan;
       webMcpServer = inputs.mcp-server-web.packages.${system}.mcp-server-web;
+      poeMcpServer = inputs.mcp-poe-2.packages.${system}.mcp-poe-2;
 
       # NOTE: this replaces the default sandbox of the server, so it has to
       # keep what the default has: --new-session stops a program from pushing
@@ -187,12 +188,11 @@
         "nix.dev"
       ];
 
-      # NOTE: nothing is writable (the page cache lives in memory), the network
-      # is shared because fetching pages is the whole point, the CA bundle is
+      # NOTE: nothing is writable, the network is shared, the CA bundle is
       # already visible through the store bind, and the environment is cleared
-      # so no harness secrets leak into it. The allowed domains are added by
-      # the wrapper
-      webSandbox = bwrapBase ++ [
+      # so no harness secrets leak into it. The web and poe wrappers add what
+      # else their server needs
+      onlineSandbox = bwrapBase ++ [
         "--share-net"
         "--clearenv"
         "--setenv"
@@ -206,68 +206,84 @@
         "${osConfig.security.pki.caBundle}"
       ];
 
-      # NOTE: the file is outside every sandbox, so the agents cannot read or
-      # change the extra domains of a project. It is written by
-      # mcp-server-web-config
-      webConfigFile = "${config.xdg.configHome}/mcp-server-web/config.toml";
-
       # NOTE: the wrapper runs outside the sandbox, so it can read the config
       # and pass the domains of the project it was started in to the server
       webMcpServerWrapper = pkgs.harasPackages.writeNushellApplication {
         name = "dot-web-mcp-server";
         runtimeInputs = [ pkgs.bubblewrap ];
+        inherit (selfLib.cli) libraries;
         text = pkgs.harasPackages.renderMustacheText {
           name = "dot-web-mcp-server.nu";
           text = builtins.readFile ./web.nu;
           vars = {
-            server = lib.getExe webMcpServer;
-            sandbox = builtins.toJSON webSandbox;
+            server = builtins.toJSON (lib.getExe webMcpServer);
+            sandbox = builtins.toJSON onlineSandbox;
             domains = builtins.toJSON webAllowedDomains;
-            config = webConfigFile;
+            # NOTE: the file is outside every sandbox, so the agents cannot
+            # read or change the extra domains of a project
+            configFile = builtins.toJSON "${config.xdg.configHome}/${selfLib.ai.projectConfigFile}";
           };
         };
       };
 
-      webConfig = pkgs.harasPackages.writeNushellApplication {
-        name = "mcp-server-web-config";
-        text = pkgs.harasPackages.renderMustacheText {
-          name = "mcp-server-web-config.nu";
-          text = builtins.readFile ./web-config.nu;
-          vars.config = webConfigFile;
-        };
+      # NOTE: the project is writable, because builds are files that the server
+      # reads and changes
+      poeMcpServerWrapper = pkgs.harasPackages.writeNushellApplication {
+        name = "dot-poe-mcp-server";
+        runtimeInputs = [ pkgs.bubblewrap ];
+        text = ''
+          def --wrapped main [...rest] {
+            let server = r#'${lib.getExe poeMcpServer}'#
+            let sandbox = r#'${builtins.toJSON onlineSandbox}'# | from json
+            let root = $env.PWD | path expand
+            exec bwrap ...$sandbox --bind $root $root --chdir $root $server ...$rest
+          }
+        '';
       };
+
+      # NOTE: the config is passed explicitly, because otherwise the server
+      # reads the mcp-poe-2.toml of the project, which can point it at Lua code
+      # to run
+      poeConfig = (pkgs.formats.toml { }).generate "mcp-poe-2.toml" { };
     in
     lib.mkIf hardware.editor {
-      home.packages = [ webConfig ];
-
       programs.mcp = {
         enable = true;
+        servers = config.dot.ai.mcps;
+      };
 
-        servers = {
-          # NOTE: signing is off because the sandbox has no gpg, so every
-          # commit would come out unsigned with a warning anyway
-          git = {
-            command = lib.getExe gitMcpServerWrapper;
-            env = {
-              GIT_SSH_DIR = sshDir;
-              GIT_SIGN_COMMITS = "false";
-            };
+      dot.ai.mcps = {
+        # NOTE: signing is off because the sandbox has no gpg, so every
+        # commit would come out unsigned with a warning anyway
+        git = {
+          command = lib.getExe gitMcpServerWrapper;
+          env = {
+            GIT_SSH_DIR = sshDir;
+            GIT_SIGN_COMMITS = "false";
           };
+        };
 
-          filesystem.command = lib.getExe filesystemMcpServerWrapper;
+        filesystem.command = lib.getExe filesystemMcpServerWrapper;
 
-          nix.command = lib.getExe nixMcpServerWrapper;
+        nix.command = lib.getExe nixMcpServerWrapper;
 
-          web.command = lib.getExe webMcpServerWrapper;
+        web.command = lib.getExe webMcpServerWrapper;
 
-          plan = {
-            command = lib.getExe planMcpServer;
-            args = [
-              "--config"
-              "${planConfig}"
-              "run"
-            ];
-          };
+        poe2 = {
+          command = lib.getExe poeMcpServerWrapper;
+          args = [
+            "--config"
+            "${poeConfig}"
+          ];
+        };
+
+        plan = {
+          command = lib.getExe planMcpServer;
+          args = [
+            "--config"
+            "${planConfig}"
+            "run"
+          ];
         };
       };
     };

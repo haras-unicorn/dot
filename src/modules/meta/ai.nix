@@ -41,8 +41,55 @@ let
   };
 
   embeddingApiSubmodule = apiSubmodule;
+
+  mcpSubmodule = { lib, ... }: {
+    options = {
+      command = lib.mkOption {
+        type = lib.types.str;
+        description = "Program that runs the server over stdio";
+      };
+
+      args = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [ ];
+        description = "Arguments of the command";
+      };
+
+      env = lib.mkOption {
+        type = lib.types.attrsOf lib.types.str;
+        default = { };
+        description = "Environment variables of the server";
+      };
+    };
+  };
+
+  harnessSubmodule = { lib, ... }: {
+    options = {
+      agents = lib.mkOption {
+        type = lib.types.attrsOf (lib.types.listOf lib.types.str);
+        default = { };
+        description = "Command line of a session with an agent, by agent name";
+      };
+    };
+  };
 in
 {
+  self.homeModules.ai.value = { lib, ... }: {
+    options.dot.ai = {
+      harnesses = lib.mkOption {
+        type = lib.types.attrsOf (lib.types.submodule harnessSubmodule);
+        default = { };
+        description = "AI coding harnesses that can be started, by name";
+      };
+
+      mcps = lib.mkOption {
+        type = lib.types.attrsOf (lib.types.submodule mcpSubmodule);
+        default = { };
+        description = "MCP servers for the harnesses, by name";
+      };
+    };
+  };
+
   self.nixosModules.ai.value = { lib, ... }: {
     options.dot = {
       ai = {

@@ -1,3 +1,0 @@
-{
-  self.overlays.namespace = "dotPackages";
-}
