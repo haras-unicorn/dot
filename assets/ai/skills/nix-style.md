@@ -68,8 +68,12 @@ config template, a preset, a `2nix` lock file, and so on.
 - An asset used by one module sits right next to it, in a folder named after the
   module. The module itself is the `default.nix` in that folder. So module `foo`
   is `foo/default.nix`, and its assets are `foo/<asset>`.
-- An asset used by more than one module goes into the top-level `assets/` folder
-  of the repository. When a second module starts using an asset, move it there.
+- A blob used by more than one module goes into the top-level `assets/` folder
+  of the repository, like a large JSON file, an image or a preset. When a second
+  module starts using one, move it there.
+- `assets/` holds blobs only, never code. Code that more than one module uses
+  stays in the source tree: Nix in the library (`self.lib`), and Nushell as a
+  module in a library folder (see the `nushell-style` skill).
 
 When an asset needs values from Nix, render it with
 `pkgs.harasPackages.renderMustache` (a package) or
