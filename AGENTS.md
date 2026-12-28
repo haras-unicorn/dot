@@ -134,8 +134,7 @@ sandbox, so agents cannot widen their own access.
 
 ### CLI
 
-`dot` is one Nushell script made of parts, shaped like the CLI of
-[tower-of-ha](https://github.com/haras-unicorn/tower-of-ha). The owner of a
+`dot` is one Nushell script made of parts. The owner of a
 command keeps a `cli.nu`, its output templates and a `preview.toml` next to its
 module, registers them in `self.lib.cli.parts.<name>` and
 `self.lib.cli.previews.<name>`, and its module merges the part into
