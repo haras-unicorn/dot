@@ -69,10 +69,11 @@ directory. Haraspkgs provides the `flake-parts` and `import-tree` plumbing.
       that file with the one from
       `downloads.claude.ai/claude-code-releases/<version>/` moves to a release
   - `dev/` — `default.nix` configures the haraspkgs dev shell and generates
-    repository files (see below), and sets the supported systems (`x86_64-linux`,
-    `aarch64-linux`) and the overlay namespace `dotPackages`, apart from the
-    `harasPackages` that haraspkgs itself adds to `pkgs`; `resurrect.nu` is the
-    script behind `dev resurrect`, and `preview.nu` the one behind `dev preview`
+    repository files (see below), and sets the supported systems
+    (`x86_64-linux`, `aarch64-linux`) and the overlay namespace `dotPackages`,
+    apart from the `harasPackages` that haraspkgs itself adds to `pkgs`;
+    `resurrect.nu` is the script behind `dev resurrect`, and `preview.nu` the
+    one behind `dev preview`
 - `assets/` — static files referenced by modules (hardware reports, wallpapers,
   presets, and the global `AGENTS.md`, skill and agent files under `ai/`; every
   markdown file in `ai/skills/` is a skill named after the file)

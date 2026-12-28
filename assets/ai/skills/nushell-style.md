@@ -3,7 +3,8 @@ name: nushell-style
 description:
   Use before writing, editing or reviewing Nushell code (.nu files and Nushell
   inline in Nix), on my own projects. My three kinds of scripts (wrappers, tasks
-  and jobs) and how each takes input, stops, fails, prints output and logs.
+  and jobs), how each takes input, stops, fails, prints output and logs, and how
+  a project's CLI is put together.
 ---
 
 # Nushell style
@@ -26,6 +27,9 @@ Ideally nothing long-running is written in Nushell, but sometimes it has to be.
 - **Job**: long-running. Everything a task does, and it also catches as much as
   it can (see Failures in jobs).
 
+A task that a person runs is a command of the project's CLI (see The CLI), when
+the project has one or has enough of them to be worth one.
+
 ## Every script
 
 ### Input
@@ -35,19 +39,14 @@ terminal every argument is optional. Take a value from the first of these that
 has it:
 
 1. the argument,
-2. the environment variable `<COMMAND>_<ARGUMENT>`, in upper case with `_` for
-   `-`,
-3. the config file, in a script that has one,
-4. a gum prompt.
+2. the config file, in a script that has one,
+3. a gum prompt.
 
-```nu
-let name = $name
-  | default ($env | get --optional DEPLOY_NAME)
-  | default { gum input --header "Name" | str trim }
-```
+There is no environment variable per argument. Environment variables are for
+modes and settings of the whole script.
 
-Without a terminal there is nobody to ask, so fail and name the argument and the
-variable that are missing.
+Without a terminal there is nobody to ask, so fail and name the argument that is
+missing.
 
 A `def --wrapped` command puts flags into its optional parameters. So when a
 script passes arguments on, take `...args` and split them yourself.
@@ -85,10 +84,14 @@ editor, through the language server, and in the built script. With haraspkgs:
 
 ### The outside world
 
-Put input, output and every external command in functions of their own, apart
-from the logic. Each can be told to return made-up data, so that the script can
-be tried and previewed without doing anything. The script takes `--mock`, or
-`<COMMAND>_MOCK=true`.
+Every way out of the script, to a program or a file, goes through one module,
+`system.nu`, apart from the logic. A preview swaps that module for a fake that
+answers with made-up data, so that the real script can be tried without doing
+anything. Each call takes a fixed id first, which picks its answer, and a check
+makes sure that every id has one. There is no `--mock`.
+
+Every change goes through one function, so that a dry run can show it instead of
+making it.
 
 ### Progress
 
@@ -97,25 +100,38 @@ Nushell closure.
 
 ### Output
 
-- In a terminal, write Markdown and render it with
-  [glow](https://github.com/charmbracelet/glow). Do not `return` what glow
-  prints, because it then gets a pipe instead of the terminal.
-- Otherwise, print data as JSON, TOML or YAML.
+A result is a record with a fixed tag. In the text mode, the mustache template
+of the tag makes Markdown of it, which
+[glow](https://github.com/charmbracelet/glow) renders in a terminal and which
+goes as it is into a pipe. Do not `return` what glow prints, because it then
+gets a pipe instead of the terminal.
 
-`--format json|toml|yaml` or `<COMMAND>_FORMAT` picks the data format, also in a
-terminal. Without it the default outside a terminal is JSON. Check for a
-terminal with `is-terminal --stdout`, and `--stdin` for prompts.
+The other modes print the record as JSON, TOML or YAML.
 
 ### Logging
 
-Always log. In a terminal the log goes to
-`$XDG_STATE_HOME/<command>/<command>.log` (`~/.local/state` when the variable is
-not set), so it does not mix with the output. Otherwise it goes to stderr. One
-event is one [logfmt](https://brandur.org/logfmt) line:
+Always log. The terminal only shows results and failures, so the log goes to a
+file of its own for each run, in the state folder. A script run by another
+program logs to stderr instead. One event is one
+[logfmt](https://brandur.org/logfmt) line:
 
 ```text
 time=2026-01-01T12:00:00+01:00 level=info msg="copied files" count=3
 ```
+
+## The CLI
+
+A project has at most one CLI, made of parts, so that every command takes input,
+prints and fails the same way. Copy the core of one that exists, from `dot` or
+`tower-of-ha`, and do not write it again.
+
+- A part is a `cli.nu` with its output templates and a `preview.toml`, next to
+  the module that owns the commands.
+- The core runs a command as one action, and gives it the prompts, the outputs,
+  the log, the changes and the ways out.
+- A mode is a command in front of another one, like `dot json ...` or
+  `dot dry-run ...`, and not a flag of every command. Script mode asks nothing.
+- The dev shell previews the CLI from the working tree, against the fakes.
 
 ## Failures in jobs
 

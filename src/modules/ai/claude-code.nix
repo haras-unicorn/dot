@@ -234,6 +234,10 @@
             autoSubmit = true;
             mode = "hold";
           };
+          # NOTE: it cannot tell whether this computer is locked and refuses
+          # spoken requests without this, so whoever a call hears can give the
+          # session work, locked or not
+          voiceRequestsWhileLocked = true;
 
           disableClaudeAiConnectors = true;
           strictPluginOnlyCustomization = true;
