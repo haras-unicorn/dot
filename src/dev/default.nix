@@ -1,4 +1,13 @@
+{ selfLib, ... }:
+
 {
+  self.overlays.namespace = "dotPackages";
+
+  systems = [
+    "x86_64-linux"
+    "aarch64-linux"
+  ];
+
   self.devShells.default = {
     flake = true;
 
@@ -20,6 +29,47 @@
             pkgs.gum
           ];
           text = builtins.readFile ./resurrect.nu;
+        };
+
+        # NOTE: the preview reads the files of the parts from the working tree,
+        # so it gets their paths from the root of the repository and not the
+        # ones of the store, and a change of a part shows without a reload
+        relativeToRoot =
+          path:
+          let
+            root = "${builtins.toString self}/";
+            absolute = builtins.toString path;
+          in
+          if path == null then
+            null
+          else if lib.hasPrefix root absolute then
+            lib.removePrefix root absolute
+          else
+            builtins.throw "The file ${absolute} of a part of the CLI is not in the repository.";
+
+        cliParts = (pkgs.formats.json { }).generate "dot-cli-parts.json" (
+          lib.mapAttrsToList (name: part: {
+            inherit name;
+            file = relativeToRoot part.textFile;
+            outputDir = relativeToRoot (part.outputDir or null);
+            preview = relativeToRoot (selfLib.cli.previews.${name} or null);
+            variables = part.textVariables or { };
+          }) selfLib.cli.parts
+        );
+
+        # NOTE: gum and glow, because the preview runs the pickers and shows the
+        # outputs of the CLI for real
+        preview = pkgs.harasPackages.writeNushellApplication {
+          name = "dev-preview";
+          runtimeInputs = [
+            pkgs.git
+            pkgs.harasPackages.flake-root
+            pkgs.nushell
+            pkgs.mustache-go
+            pkgs.gum
+            pkgs.glow
+          ];
+          text = builtins.readFile ./preview.nu;
         };
 
         lineWidth = 80;
@@ -116,7 +166,7 @@
               recentsearches redmi reflog regdom regionrecord regionshot regreet
               relace rels remmina remotetab renice rerere resizeactive resizewindow
               resolv rlang roboto rocm rofi rtcip rtkit rustc rustscan rycee
-              safetensors saivert sandboxed sandboxing sarah screenchange screenrecord
+              safetensors saivert sandboxed sandboxing screenchange screenrecord
               screenrecords scrolloff searchform searx searxng selcukermaya septabee
               serviceworker sessionstorage setgid setuid shadertoy shellcheck shfmt
               shlvl shotcut shuf signon signons sigusr sissel skellock socat
@@ -151,7 +201,7 @@
               sonus bluez pactl zstd xcompression easytier prismlauncher
               learnharness linuxdeploy libgpg tauri localtime kalker syncthingtray
               adventofcode luciole cheatsheet screencast layerrules layerrule
-              keepalive nixpak pgid poppler emph unticked preproc
+              keepalive nixpak pgid poppler emph unticked preproc unspanned logfmt
             ''
           )
         );
@@ -267,7 +317,6 @@
 
           pkgs.github-cli
           pkgs.bashInteractive
-          pkgs.nushell
           pkgs.helix
           pkgs.opencode
           pkgs.fd
@@ -290,6 +339,11 @@
           tidyWrapped
           hxWrapped
         ];
+
+        nushell = {
+          enable = true;
+          libraries = [ "src/cli/library" ];
+        };
 
         bwrap.files = {
           "cspell.yaml".source = cspellConfig;
@@ -498,6 +552,14 @@
             '';
           };
 
+          preview = {
+            description = "<command...> Run the dot CLI against fake data.";
+            packages = [ preview ];
+            commands = ''
+              dev-preview --parts ${cliParts} "$@"
+            '';
+          };
+
           resurrect = {
             description = "<regex> Restore a deleted module into src/resurrected.";
             commands = ''
@@ -554,6 +616,16 @@
         };
 
         check.checks = {
+          preview = {
+            packages = [
+              pkgs.harasPackages.flake-root
+              pkgs.nushell
+            ];
+            commands = ''
+              nu src/dev/preview.nu --check --root "$PWD" --parts ${cliParts}
+            '';
+          };
+
           cspell = {
             packages = [ cspellWrapped ];
             commands = "cspell lint . --no-progress";

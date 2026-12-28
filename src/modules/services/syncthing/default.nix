@@ -67,8 +67,8 @@ in
           name = "syncthing-listen.nu";
           text = builtins.readFile ./listen.nu;
           vars = {
-            inherit interface;
-            port = builtins.toString syncPort;
+            interface = builtins.toJSON interface;
+            port = builtins.toJSON syncPort;
           };
         };
       };

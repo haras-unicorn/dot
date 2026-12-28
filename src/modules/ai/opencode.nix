@@ -14,11 +14,13 @@
 
       theme = "stylix";
 
+      opencodeExe = lib.getExe config.programs.opencode.package;
+
       # NOTE: the tools of an MCP server are named after it, like `git_git_push`
       deniedTools =
         agent:
         lib.genAttrs (builtins.map (server: "${server}_*") (
-          selfLib.ai.deniedMcpServers (builtins.attrNames config.programs.mcp.servers) agent
+          selfLib.ai.deniedMcpServers (builtins.attrNames config.dot.ai.mcps) agent
         )) (_: false);
 
       agentFile =
@@ -41,6 +43,12 @@
       home.sessionVariables = {
         OPENCODE_DISABLE_LSP_DOWNLOAD = true;
       };
+
+      dot.ai.harnesses.opencode.agents = builtins.mapAttrs (name: _: [
+        opencodeExe
+        "--agent"
+        name
+      ]) selfLib.ai.agents;
 
       programs.opencode = {
         enable = true;

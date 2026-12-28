@@ -1,0 +1,23 @@
+# {{{folder}}}
+
+{{#from}}
+{{#inherited}}
+Set for `{{{from}}}`, above this folder.
+{{/inherited}}
+{{^inherited}}
+Set for this folder.
+{{/inherited}}
+{{/from}}
+{{^from}}
+Nothing is set for this folder.
+{{/from}}
+
+{{#entry.harness}}
+- harness: `{{{entry.harness}}}`
+{{/entry.harness}}
+{{#entry.agent}}
+- agent: `{{{entry.agent}}}`
+{{/entry.agent}}
+{{#entry.web}}
+- web.domains:{{#domains}} `{{{.}}}`{{/domains}}
+{{/entry.web}}

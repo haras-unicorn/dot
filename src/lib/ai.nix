@@ -51,6 +51,8 @@ in
 
     agents = namedByFile loadAgent agentsDir;
 
+    harnessConfigFile = "harness.yml";
+
     # NOTE: the servers an agent has to be kept from are the ones of the
     # registry that its `mcp` list leaves out, and no list means all of them
     deniedMcpServers =

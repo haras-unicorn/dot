@@ -253,7 +253,7 @@ in
     lib.mkIf (hardware.cuda && hardware.editor && enabled) {
       home.packages = [ opencodeCorm ];
 
-      programs.mcp.servers.memory = {
+      dot.ai.mcps.memory = {
         command = lib.getExe memoryMcpServerWrapper;
         env = memoryEnvironment;
       };

@@ -30,18 +30,11 @@
       # it gets is the one that reads pages from the allowed domains
       mcpServerNames = [ "web" ];
 
-      mcpServers = lib.filterAttrs (
-        name: _: builtins.elem name mcpServerNames
-      ) config.programs.mcp.servers;
+      mcpServers = lib.filterAttrs (name: _: builtins.elem name mcpServerNames) config.dot.ai.mcps;
 
       mcpConfig = pkgs.writeText "jan-mcp-config.json" (
         builtins.toJSON {
-          mcpServers = builtins.mapAttrs (_: server: {
-            command = server.command;
-            args = server.args or [ ];
-            env = server.env or { };
-            active = true;
-          }) mcpServers;
+          mcpServers = builtins.mapAttrs (_: server: server // { active = true; }) mcpServers;
         }
       );
 

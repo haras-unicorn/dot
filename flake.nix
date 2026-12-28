@@ -58,6 +58,9 @@
 
     mcp-plan.url = "github:haras-unicorn/mcp-plan/refs/tags/v0.1.10";
     mcp-plan.inputs.nixpkgs.follows = "nixpkgs";
+
+    mcp-poe-2.url = "github:haras-unicorn/mcp-poe-2/refs/tags/v0.1.1";
+    mcp-poe-2.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs =
