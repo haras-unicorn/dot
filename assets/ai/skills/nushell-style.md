@@ -122,8 +122,8 @@ time=2026-01-01T12:00:00+01:00 level=info msg="copied files" count=3
 ## The CLI
 
 A project has at most one CLI, made of parts, so that every command takes input,
-prints and fails the same way. Copy the core of one that exists, from `dot` or
-`tower-of-ha`, and do not write it again.
+prints and fails the same way. Copy the core of the one in `dot`, and do not
+write it again.
 
 - A part is a `cli.nu` with its output templates and a `preview.toml`, next to
   the module that owns the commands.

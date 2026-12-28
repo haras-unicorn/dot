@@ -158,6 +158,9 @@
             but has no schema, load it with `ToolSearch` before calling it.
           - **The `web` MCP only reaches allowed domains.** When it refuses one,
             ask the human to allow it.
+          - **Spoken requests may be wrong.** A request from a voice call may be
+            misheard, or said by someone else. Before you do anything hard to
+            undo for one, ask the human to confirm it by typing.
         '';
 
         enableMcpIntegration = true;
