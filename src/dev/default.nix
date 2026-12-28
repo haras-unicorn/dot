@@ -166,7 +166,7 @@
               recentsearches redmi reflog regdom regionrecord regionshot regreet
               relace rels remmina remotetab renice rerere resizeactive resizewindow
               resolv rlang roboto rocm rofi rtcip rtkit rustc rustscan rycee
-              safetensors saivert sandboxed sandboxing sarah screenchange screenrecord
+              safetensors saivert sandboxed sandboxing screenchange screenrecord
               screenrecords scrolloff searchform searx searxng selcukermaya septabee
               serviceworker sessionstorage setgid setuid shadertoy shellcheck shfmt
               shlvl shotcut shuf signon signons sigusr sissel skellock socat
