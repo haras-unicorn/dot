@@ -368,9 +368,7 @@ def --env open-log [] {
     return
   }
 
-  let directory = $env.XDG_STATE_HOME?
-    | default ($env.HOME | path join ".local" "state")
-    | path join "dot"
+  let directory = $env.DOT_CLI_STATE_HOME
   mkdir $directory
 
   let name = $"(date now | format date '%Y-%m-%dT%H-%M-%S')-($nu.pid).log"

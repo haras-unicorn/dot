@@ -2,7 +2,7 @@ use dot-cli
 use dot-cli/project.nu *
 
 let harnesses = r#'{{{DOT_CLI_HARNESSES}}}'# | from json
-let project_file = r#'{{{DOT_CLI_PROJECT_CONFIG}}}'# | from json
+let harness_config_file = r#'{{{DOT_CLI_HARNESS_CONFIG}}}'# | from json
 
 # Run AI coding harnesses and set them up per project
 def "main harness" []: nothing -> nothing {
@@ -12,7 +12,7 @@ def "main harness" []: nothing -> nothing {
 # Run an agent of a harness, passing the rest of the arguments on to it
 def --wrapped "main harness run" [...arguments: string] {
   dot-cli action {
-    let project = project-entry (read-projects)
+    let project = project-entry (read-harness-config)
 
     # NOTE: not optional parameters, because a wrapped command puts a flag like
     # --resume into the first one
@@ -52,7 +52,7 @@ def "main harness config" [
     }
 
     let action = dot-cli pick "action" [show set unset] --value $action
-    let config = read-projects
+    let config = read-harness-config
 
     let config = if $action == "show" {
       $config
@@ -63,9 +63,9 @@ def "main harness config" [
       } else {
         unset-setting $config $folder $key $values
       }
-      dot-cli change $"Saving ($project_file)" {
+      dot-cli change $"Saving ($harness_config_file)" {
         (dot-cli external write "harness-config-write"
-          "Writing the project config" $project_file ($changed | to yaml))
+          "Writing the harness config" $harness_config_file ($changed | to yaml))
       }
       $changed
     }
@@ -74,9 +74,9 @@ def "main harness config" [
   }
 }
 
-def read-projects []: nothing -> record {
-  (dot-cli external read "harness-config" "Reading the project config"
-    $project_file)
+def read-harness-config []: nothing -> record {
+  (dot-cli external read "harness-config" "Reading the harness config"
+    $harness_config_file)
     | from yaml
     | default {}
 }

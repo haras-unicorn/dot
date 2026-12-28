@@ -28,7 +28,7 @@ directory. Haraspkgs provides the `flake-parts` and `import-tree` plumbing.
       servers (all started through nushell wrappers), and the plan (`mcp-plan`
       on SQLite) MCP server, which only touches its own database and is not
       sandboxed; the web wrapper adds the domains of the project it starts in
-      (see Project config)
+      (see Harness config)
     - `ai/` — Claude Code and OpenCode home modules, which fill
       `dot.ai.harnesses` with the command line of each of their agents, the
       `harness/` part that adds `dot harness` to the CLI, and supporting AI
@@ -116,9 +116,15 @@ module's `config`, a host device, a service unit, or a session stays a local
 binding in that module, like the MCP server sandboxes in
 `modules/sandbox/mcps/`.
 
-### Project config
+### Folders
 
-`~/.config/mcps/config.yml` holds what I set for a project without putting it in
+Whatever dot itself keeps as config, cache or state goes under
+`dot.folders.config`, `dot.folders.cache` and `dot.folders.state`, which are
+`dot` under the XDG folders.
+
+### Harness config
+
+`~/.config/dot/harness.yml` holds what I set for a project without putting it in
 the project. `projects` maps a folder, as a path relative to home, to any of
 `harness`, `agent` and `web.domains`. A folder takes the entry of the nearest
 folder at or above it that has one. `src/cli/library/dot-cli/project.nu` reads

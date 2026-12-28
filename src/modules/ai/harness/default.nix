@@ -17,7 +17,7 @@
         {
           textVariables = {
             DOT_CLI_HARNESSES = builtins.toJSON config.dot.ai.harnesses;
-            DOT_CLI_PROJECT_CONFIG = builtins.toJSON "${config.xdg.configHome}/${selfLib.ai.projectConfigFile}";
+            DOT_CLI_HARNESS_CONFIG = builtins.toJSON "${config.dot.folders.config}/${selfLib.ai.harnessConfigFile}";
           };
         }
       ];

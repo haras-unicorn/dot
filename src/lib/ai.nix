@@ -51,7 +51,7 @@ in
 
     agents = namedByFile loadAgent agentsDir;
 
-    projectConfigFile = "mcps/config.yml";
+    harnessConfigFile = "harness.yml";
 
     # NOTE: the servers an agent has to be kept from are the ones of the
     # registry that its `mcp` list leaves out, and no list means all of them

@@ -14,10 +14,10 @@
 
     /**
       The `dot` CLI from its parts, in their order, with the output templates
-      of all of them.
+      of all of them and the defaults of its environment.
     */
     makePackage =
-      pkgs: parts:
+      pkgs: parts: defaultEnvironment:
       let
         templatesIn =
           directory:
@@ -55,7 +55,10 @@
           pkgs.gum
         ]
         ++ builtins.concatMap (part: part.runtimeInputs or [ ]) parts;
-        defaultEnvironment.DOT_CLI_TEMPLATES = "${templates}";
+        defaultEnvironment = {
+          DOT_CLI_TEMPLATES = "${templates}";
+        }
+        // defaultEnvironment;
         text = lib.concatMapStringsSep "\n\n" textOf parts;
       };
 
@@ -88,7 +91,9 @@
       dot.cli.parts.dot = selfLib.cli.parts.dot;
 
       home.packages = [
-        (selfLib.cli.makePackage pkgs (builtins.attrValues config.dot.cli.parts))
+        (selfLib.cli.makePackage pkgs (builtins.attrValues config.dot.cli.parts) {
+          DOT_CLI_STATE_HOME = config.dot.folders.state;
+        })
       ];
     };
 }

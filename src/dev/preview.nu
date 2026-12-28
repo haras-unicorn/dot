@@ -39,7 +39,7 @@ def --wrapped main [
   with-env {
     DOT_CLI_PREVIEW_ANSWERS: $answers
     DOT_CLI_TEMPLATES: $templates
-    XDG_STATE_HOME: ($directory | path join state)
+    DOT_CLI_STATE_HOME: ($directory | path join state)
   } {
     exec $script ...$arguments
   }

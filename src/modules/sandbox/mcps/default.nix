@@ -13,7 +13,7 @@
       hardware = osConfig.dot.hardware;
       system = pkgs.stdenv.hostPlatform.system;
 
-      sshDir = "${config.home.homeDirectory}/.cache/dot/git-mcp";
+      sshDir = "${config.dot.folders.cache}/git-mcp";
       planDir = "${config.home.homeDirectory}/.local/share/mcp-plan";
 
       bwrapBase = [
@@ -221,7 +221,7 @@
             domains = builtins.toJSON webAllowedDomains;
             # NOTE: the file is outside every sandbox, so the agents cannot
             # read or change the extra domains of a project
-            configFile = builtins.toJSON "${config.xdg.configHome}/${selfLib.ai.projectConfigFile}";
+            harnessConfigFile = builtins.toJSON "${config.dot.folders.config}/${selfLib.ai.harnessConfigFile}";
           };
         };
       };

@@ -1,5 +1,5 @@
 [variables]
-DOT_CLI_PROJECT_CONFIG = "/home/someone/.config/mcps/config.yml"
+DOT_CLI_HARNESS_CONFIG = "/home/someone/.config/dot/harness.yml"
 
 [variables.DOT_CLI_HARNESSES.claude-code.agents]
 backseat = ["claude", "--agent", "backseat"]
