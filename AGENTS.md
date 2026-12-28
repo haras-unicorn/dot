@@ -6,9 +6,6 @@ directory. Haraspkgs provides the `flake-parts` and `import-tree` plumbing.
 ## Structure
 
 - `src/` — the flake module tree; `flake.nix` passes it to `makeFlake`
-  - `systems.nix` — supported systems (`x86_64-linux`, `aarch64-linux`)
-  - `namespace.nix` — sets the overlay namespace to `dotPackages`, apart from
-    the `harasPackages` that haraspkgs itself adds to `pkgs`
   - `machines/` — one file per machine; each registers a
     `self.nixosConfigurations.<name>` with `flake = true`
   - `modules/` — shared NixOS and home-manager modules, grouped by category:
@@ -59,7 +56,7 @@ directory. Haraspkgs provides the `flake-parts` and `import-tree` plumbing.
     are in `self.lib.compositor`
   - `overlays/` — standalone packages, general wrappers, and overlays; each
     registers `self.overlays.overlays.<name>.value = final: prev: { … }` and is
-    available as `pkgs.dotPackages.<name>` (namespace from `namespace.nix`)
+    available as `pkgs.dotPackages.<name>` (namespace from `dev/default.nix`)
     - `installer.nix` — the stolon installer made from the machines: the
       installer, `installer-image`, and the offline `<machine>-image` of every
       stolon machine, all with the RTL88x2BU Wi-Fi driver from
@@ -72,8 +69,10 @@ directory. Haraspkgs provides the `flake-parts` and `import-tree` plumbing.
       that file with the one from
       `downloads.claude.ai/claude-code-releases/<version>/` moves to a release
   - `dev/` — `default.nix` configures the haraspkgs dev shell and generates
-    repository files (see below); `resurrect.nu` is the script behind
-    `dev resurrect`, and `preview.nu` the one behind `dev preview`
+    repository files (see below), and sets the supported systems (`x86_64-linux`,
+    `aarch64-linux`) and the overlay namespace `dotPackages`, apart from the
+    `harasPackages` that haraspkgs itself adds to `pkgs`; `resurrect.nu` is the
+    script behind `dev resurrect`, and `preview.nu` the one behind `dev preview`
 - `assets/` — static files referenced by modules (hardware reports, wallpapers,
   presets, and the global `AGENTS.md`, skill and agent files under `ai/`; every
   markdown file in `ai/skills/` is a skill named after the file)
