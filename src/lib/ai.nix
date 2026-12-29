@@ -7,6 +7,13 @@ let
 
   frontMatterFence = "\n+++\n";
 
+  agentMcpServers = [
+    "git"
+    "filesystem"
+    "nix"
+    "web"
+  ];
+
   markdownFilesIn =
     dir:
     lib.filterAttrs (file: type: type == "regular" && lib.hasSuffix ".md" file) (builtins.readDir dir);
@@ -26,7 +33,7 @@ let
       meta = builtins.fromTOML (builtins.head parts);
       prompt = lib.removePrefix "\n" (lib.concatStringsSep frontMatterFence (builtins.tail parts));
       agent = {
-        mcp = null;
+        extraMcpServers = [ ];
       }
       // meta
       // {
@@ -54,15 +61,15 @@ in
     harnessConfigFile = "harness.yml";
 
     # NOTE: the servers an agent has to be kept from are the ones of the
-    # registry that its `mcp` list leaves out, and no list means all of them
+    # registry that are neither for every agent nor among its own extra ones
     deniedMcpServers =
       servers: agent:
       let
-        allowed = if agent.mcp == null then servers else agent.mcp;
+        allowed = agentMcpServers ++ agent.extraMcpServers;
         unknown = lib.subtractLists servers allowed;
       in
       assert lib.assertMsg (unknown == [ ])
-        "agent ${agent.name} lists MCP servers that do not exist: ${builtins.concatStringsSep ", " unknown}";
+        "agent ${agent.name} is allowed MCP servers that do not exist: ${builtins.concatStringsSep ", " unknown}";
       lib.subtractLists allowed servers;
   };
 }

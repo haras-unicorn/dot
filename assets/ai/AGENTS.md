@@ -100,11 +100,6 @@ and why, and how it felt. Store sparingly: one self-contained thing per store.
 When the store answers with close memories, attach to the one it belongs to
 instead of making a near duplicate. Its contents never go into a repository.
 
-A fifth server, `plan`, is the same kind of shared store for plans: tasks, next
-steps and what each one is waiting on. Anything plan-shaped goes there and not
-into `memory`. Check it at the start of a session too, to see where things
-stand. Its contents never go into a repository either.
-
 Use these for most work along with allowed builtin harness tools. Do not run
 commands on the host. Inside the nix MCP sandbox, shell tools like `cat`, `grep`
 or `sed` are fine, so use whatever feels natural.
