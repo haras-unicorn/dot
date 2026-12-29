@@ -128,8 +128,9 @@ Whatever dot itself keeps as config, cache or state goes under
 the project. `projects` maps a folder, as a path relative to home, to any of
 `harness`, `agent` and `web.domains`. A folder takes the entry of the nearest
 folder at or above it that has one. `src/cli/library/dot-cli/project.nu` reads
-it for `dot harness` and the web server wrapper. `dot harness config` edits it,
-and rewrites the whole file, so comments in it are lost. It is outside every
+it for `dot harness` and the web server wrapper. `dot harness config` changes
+it, and `dot harness run` only saves a harness or agent that is not set yet.
+Both rewrite the whole file, so comments in it are lost. It is outside every
 sandbox, so agents cannot widen their own access.
 
 ### CLI
