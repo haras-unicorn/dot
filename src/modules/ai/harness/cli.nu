@@ -12,7 +12,8 @@ def "main harness" []: nothing -> nothing {
 # Run an agent of a harness, passing the rest of the arguments on to it
 def --wrapped "main harness run" [...arguments: string] {
   dot-cli action {
-    let project = project-entry (read-harness-config)
+    let config = read-harness-config
+    let project = project-entry $config
 
     # NOTE: not optional parameters, because a wrapped command puts a flag like
     # --resume into the first one
@@ -30,6 +31,8 @@ def --wrapped "main harness run" [...arguments: string] {
       dot-cli pick "agent" ($agents | columns)
         --value ($names.1? | default $project.agent?)
     )
+
+    save-unset-settings $config { harness: $harness, agent: $agent }
 
     let command = ($agents | get $agent) ++ $passed
     let what = $"Starting ($harness) with the ($agent) agent"
@@ -63,10 +66,7 @@ def "main harness config" [
       } else {
         unset-setting $config $folder $key $values
       }
-      dot-cli change $"Saving ($harness_config_file)" {
-        (dot-cli external write "harness-config-write"
-          "Writing the harness config" $harness_config_file ($changed | to yaml))
-      }
+      write-harness-config $changed
       $changed
     }
 
@@ -79,6 +79,30 @@ def read-harness-config []: nothing -> record {
     $harness_config_file)
     | from yaml
     | default {}
+}
+
+def write-harness-config [config: record] {
+  dot-cli change $"Saving ($harness_config_file)" {
+    (dot-cli external write "harness-config-write"
+      "Writing the harness config" $harness_config_file ($config | to yaml))
+  }
+}
+
+# Saves what the project of the current folder has not set yet. What it has
+# stays, so that another harness or agent given to a run holds for that run only
+def save-unset-settings [config: record, used: record] {
+  let folder = project-folder
+  if $folder == null {
+    return
+  }
+
+  let entry = project-entry-of $config $folder
+  if $entry.harness? != null and $entry.agent? != null {
+    return
+  }
+
+  # NOTE: what the entry has wins over what this run uses
+  write-harness-config (with-entry $config $folder ($used | merge $entry))
 }
 
 def describe-project [config: record, folder: string]: nothing -> record {

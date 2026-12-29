@@ -50,10 +50,10 @@ directory. Haraspkgs provides the `flake-parts` and `import-tree` plumbing.
     Claude Code and OpenCode modules (an agent is one markdown file in
     `assets/ai/agents/`, with TOML front matter for its description, whether it
     keeps or drops the default prompt of the harness, and optionally the MCP
-    servers it may use; Claude Code gets an agent file for the ones that drop
-    the default prompt and appends the prompt of the others, OpenCode gets an
-    agent file for each), and the sizes and border colors niri and Umbriel share
-    are in `self.lib.compositor`
+    servers it gets on top of git, filesystem, nix and web; Claude Code gets an
+    agent file for the ones that drop the default prompt and appends the prompt
+    of the others, OpenCode gets an agent file for each), and the sizes and
+    border colors niri and Umbriel share are in `self.lib.compositor`
   - `overlays/` — standalone packages, general wrappers, and overlays; each
     registers `self.overlays.overlays.<name>.value = final: prev: { … }` and is
     available as `pkgs.dotPackages.<name>` (namespace from `dev/default.nix`)
@@ -128,8 +128,9 @@ Whatever dot itself keeps as config, cache or state goes under
 the project. `projects` maps a folder, as a path relative to home, to any of
 `harness`, `agent` and `web.domains`. A folder takes the entry of the nearest
 folder at or above it that has one. `src/cli/library/dot-cli/project.nu` reads
-it for `dot harness` and the web server wrapper. `dot harness config` edits it,
-and rewrites the whole file, so comments in it are lost. It is outside every
+it for `dot harness` and the web server wrapper. `dot harness config` changes
+it, and `dot harness run` only saves a harness or agent that is not set yet.
+Both rewrite the whole file, so comments in it are lost. It is outside every
 sandbox, so agents cannot widen their own access.
 
 ### CLI
