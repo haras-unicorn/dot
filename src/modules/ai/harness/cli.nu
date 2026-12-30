@@ -81,6 +81,7 @@ def read-harness-config []: nothing -> record {
     | default {}
 }
 
+# NOTE: the whole file is written again, so comments in it are lost
 def write-harness-config [config: record] {
   dot-cli change $"Saving ($harness_config_file)" {
     (dot-cli external write "harness-config-write"
