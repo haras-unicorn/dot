@@ -4,7 +4,7 @@
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
 
-    haraspkgs.url = "github:haras-unicorn/haraspkgs/v2.0.0";
+    haraspkgs.url = "github:haras-unicorn/haraspkgs/v3.0.0";
     haraspkgs.inputs.nixpkgs.follows = "nixpkgs";
 
     nixos-facter-detection-modules.url = "github:haras-unicorn/nixos-facter-detection-modules/refs/tags/v1.1.4";
@@ -47,7 +47,7 @@
     corm.url = "github:haras-unicorn/corm";
     corm.inputs.nixpkgs.follows = "nixpkgs";
 
-    mcp-nix.url = "github:haras-unicorn/mcp-nix/refs/tags/v0.2.2";
+    mcp-nix.url = "github:haras-unicorn/mcp-nix/refs/tags/v0.4.0";
     mcp-nix.inputs.nixpkgs.follows = "nixpkgs";
 
     mcp-server-web.url = "github:haras-unicorn/mcp-server-web/refs/tags/v0.2.0";

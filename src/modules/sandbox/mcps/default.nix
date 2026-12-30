@@ -265,7 +265,12 @@
 
         filesystem.command = lib.getExe filesystemMcpServerWrapper;
 
-        nix.command = lib.getExe nixMcpServerWrapper;
+        nix = {
+          command = lib.getExe nixMcpServerWrapper;
+          env = {
+            MCP_NIX__ALLOW_SYSTEM_SUBSTITUTERS = "true";
+          };
+        };
 
         web.command = lib.getExe webMcpServerWrapper;
 

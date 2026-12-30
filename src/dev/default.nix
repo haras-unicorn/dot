@@ -345,9 +345,9 @@
           libraries = [ "src/cli/library" ];
         };
 
-        bwrap.files = {
-          "cspell.yaml".source = cspellConfig;
-          ".prettierignore".source = prettierIgnore;
+        file = {
+          "cspell.yaml".bwrap.source = cspellConfig;
+          ".prettierignore".bwrap.source = prettierIgnore;
         };
 
         direnv = {
@@ -578,9 +578,11 @@
           installer = {
             description = "Run the stolon installer of this checkout (--help lists its commands).";
             commands = ''
+              installer="$(nix build --no-link --print-out-paths \
+                "$PWD#lib.${system}.overlays.other.installer.installer")"
               sudo \
                 --preserve-env=STOLON_INSTALLER_DRY_RUN,STOLON_INSTALLER_FAKE \
-                "${lib.escapeShellArg (lib.getExe self.lib.${system}.overlays.other.installer.installer)}" \
+                "$installer/bin/stolon-installer" \
                 "$@"
             '';
           };
@@ -706,6 +708,7 @@
               "ubuntu-latest"
             ];
             installable = null;
+            devShell = "default";
             jobName = "check";
             cachix = {
               name = "haras";
