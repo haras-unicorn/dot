@@ -6,6 +6,8 @@
 }:
 
 {
+  # NOTE: no `flake = true`, because the offline images build their machines
+  # while the flake is evaluated
   self.overlays.overlays.installer.value =
     final: _prev:
     let

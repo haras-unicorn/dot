@@ -34,6 +34,11 @@
                   kernel.apparmor_restrict_unprivileged_userns=0\nfi\n",
               },
               {
+                "run":
+                  "nix print-dev-env --show-trace --option
+                  allow-import-from-derivation false .#default > /dev/null",
+              },
+              {
                 "run": "nix flake check --max-jobs 1 --keep-going --show-trace",
               },
             ],
