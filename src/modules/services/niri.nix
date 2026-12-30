@@ -276,6 +276,18 @@
               };
             };
           }
+        ]
+        # NOTE: until mcp-desktop gets built
+        ++ [
+          {
+            window-rule = {
+              match._props = {
+                app-id = "^io.github.haras_unicorn.mcp_desktop$";
+                title = "^Window [0-9]+ of the agent$";
+              };
+              open-focused = false;
+            };
+          }
         ];
 
         binds = translatedBinds;
